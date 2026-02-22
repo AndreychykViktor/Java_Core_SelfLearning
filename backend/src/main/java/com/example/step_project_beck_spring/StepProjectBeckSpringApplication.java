@@ -3,7 +3,7 @@ package com.example.step_project_beck_spring;
 import io.github.cdimascio.dotenv.Dotenv;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.persistence.autoconfigure.EntityScan;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
 
 /**
  * @EntityScan — явно вказує Spring Boot, де шукати JPA-ентіті (потрібно, бо пакет entities

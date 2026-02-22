@@ -4,7 +4,6 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.jspecify.annotations.NullMarked;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -27,7 +26,6 @@ import java.util.*;
 @AllArgsConstructor
 @Builder
 @ToString(exclude = {"posts", "following", "followers", "likes", "savedPosts", "notifications", "notifiedByUsers", "notifyingUsers"})
-@NullMarked
 public class User implements UserDetails {
 
     @Id

@@ -24,7 +24,6 @@ public class FirebaseConfig {
             );
         }
 
-        // Перетворюємо рядок у InputStream
         ByteArrayInputStream serviceAccountStream = new ByteArrayInputStream(
                 jsonCredentials.getBytes(StandardCharsets.UTF_8)
         );
@@ -33,9 +32,7 @@ public class FirebaseConfig {
                 .setCredentials(GoogleCredentials.fromStream(serviceAccountStream))
                 .build();
 
-        // Якщо хочеш вказати явно ім'я апки (опціонально)
         return FirebaseApp.initializeApp(options);
-        // або просто FirebaseApp.initializeApp(options);
     }
 
     @Bean
