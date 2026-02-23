@@ -84,6 +84,9 @@ body {
   overflow-x: hidden;
   overflow-y: hidden;
   width: 100dvw;
+  min-height: 100dvh;
   overscroll-behavior: contain;
   font-family: TwitterChirp;
+  background: var(--background-main, #000);
+  color: var(--color-main, #fff);
 }

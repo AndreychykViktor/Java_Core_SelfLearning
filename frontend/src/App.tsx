@@ -15,6 +15,8 @@ import AboutPage from "./components/pages/AboutPage.tsx";
 import ExplorePage from "./components/pages/ExplorePage.tsx";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import { GOOGLE_CLIENT_ID } from "./constants/env.ts";
+
+const safeClientId = GOOGLE_CLIENT_ID ?? "";
 import { LeftDesktopLayout } from "./components/layout/desktop_aside/LeftDesktopLayout.tsx";
 import { RightDesktopLayout } from "./components/layout/desktop_aside/RightDesktopLayout.tsx";
 import { useEffect } from "react";
@@ -49,10 +51,8 @@ function App() {
     success: { duration: 4000 },
   };
 
-  return (
-    <Router>
-      <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-        <ModalProvider>
+  const appContent = (
+    <ModalProvider>
           <HeaderContentProvider>
             <ModalManager />
 
@@ -64,7 +64,7 @@ function App() {
                   <Header />
                 </div>
 
-                <div className="flex-grow overflow-y-hidden flex flex-col bg-(--background-main)">
+                <div className="flex-grow overflow-y-hidden flex flex-col min-h-0 bg-[var(--background-main)]">
                   <Routes>
                     <Route path="" element={<HomePage />} />
 
@@ -99,7 +99,17 @@ function App() {
             </div>
           </HeaderContentProvider>
         </ModalProvider>
-      </GoogleOAuthProvider>
+  );
+
+  return (
+    <Router>
+      {safeClientId ? (
+        <GoogleOAuthProvider clientId={safeClientId}>
+          {appContent}
+        </GoogleOAuthProvider>
+      ) : (
+        appContent
+      )}
     </Router>
   );
 }
