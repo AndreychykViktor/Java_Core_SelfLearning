@@ -14,14 +14,14 @@ function ProfilePage() {
   const [activeTab, setActiveTab] = useState<FeedType>("Tweets");
 
   const { ID } = useParams();
-  const pageUserID = Number(ID);
+  const pageUserId = ID ?? "";
 
   const { setHeaderContent } = useContext(HeaderContentContext);
 
-  const { data: pageUser } = useUser(pageUserID);
+  const { data: pageUser } = useUser(pageUserId);
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useInfiniteFeed(activeTab, pageUser?.id);
+    useInfiniteFeed(activeTab, pageUser?.id ?? pageUserId);
 
   const postIds = useMemo(() => {
     const seen = new Set<string>();

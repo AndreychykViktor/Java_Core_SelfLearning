@@ -4,9 +4,13 @@ import { API_URL } from "../../constants/env.ts";
 
 export const postBatcher = create<Post, string>({
   fetcher: async (ids: string[]) => {
+    const token = typeof window !== "undefined" ? localStorage.getItem("jwt") : null;
     const res = await fetch(`${API_URL}/api/posts/get-posts`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       body: JSON.stringify(ids),
     });
 

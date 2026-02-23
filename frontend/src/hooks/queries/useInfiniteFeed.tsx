@@ -7,12 +7,12 @@ export type FeedPage = {
   nextCursor: number | null;
 };
 
-export const useInfiniteFeed = (type: FeedType, userId?: number) => {
+export const useInfiniteFeed = (type: FeedType, userId?: number | string) => {
   return useInfiniteQuery<
     FeedPage,
     Error,
     InfiniteData<FeedPage>,
-    [string, FeedType, number?],
+    [string, FeedType, number? | string?],
     number
   >({
     queryKey: ["feed", type, userId],
@@ -21,8 +21,8 @@ export const useInfiniteFeed = (type: FeedType, userId?: number) => {
       url.searchParams.set("type", type);
       url.searchParams.set("cursor", pageParam.toString());
       url.searchParams.set("limit", "10");
-      if (userId !== undefined) {
-        url.searchParams.set("userId", userId.toString());
+      if (userId !== undefined && userId !== null && String(userId).trim() !== "") {
+        url.searchParams.set("userId", String(userId));
       }
 
       const token = localStorage.getItem("jwt");

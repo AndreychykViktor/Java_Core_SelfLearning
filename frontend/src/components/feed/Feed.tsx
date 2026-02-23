@@ -16,7 +16,7 @@ type FeedProps = {
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;
   tabType?: FeedType;
-  userId?: number;
+  userId?: number | string;
   reverseFeed?: boolean;
 };
 

@@ -50,11 +50,15 @@ function FooterBar() {
           )}
         </div>
         <div className="w-full h-full flex items-center justify-center">
-          <HeroIcon
-            iconName="EnvelopeIcon"
-            className="w-7 h-7"
-            solid={location.pathname === `/messages`}
-          />
+          <div
+            onClick={() => (currentUser ? navigate("/messages") : setModalType("signup"))}
+          >
+            <HeroIcon
+              iconName="EnvelopeIcon"
+              className="w-7 h-7"
+              solid={location.pathname === `/messages`}
+            />
+          </div>
         </div>
 
         {currentUser && <ComposePostMobileButton />}

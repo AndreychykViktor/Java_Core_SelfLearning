@@ -60,8 +60,12 @@ export function LeftDesktopLayout() {
           />
         </DrawerNavigationPair>
 
-        <DrawerNavigationPair name={"Messages"} disabled={true}>
-          <HeroIcon iconName="EnvelopeIcon" className="h-7 w-7" />
+        <DrawerNavigationPair name={"Messages"} routePath="/messages">
+          <HeroIcon
+            iconName="EnvelopeIcon"
+            className="h-7 w-7"
+            solid={location.pathname === "/messages"}
+          />
         </DrawerNavigationPair>
 
         <div
