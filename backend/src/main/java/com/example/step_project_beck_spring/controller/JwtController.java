@@ -24,6 +24,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
+import java.util.Collections;
 import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
@@ -88,6 +89,21 @@ public class JwtController {
 
         } catch (RuntimeException e) {
             return ResponseEntity.status(401).body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @Operation(summary = "Увійти через Google", description = "Приймає Google access token (від useGoogleLogin на фронті), повертає JWT")
+    @PostMapping("/google-login")
+    public ResponseEntity<?> googleLogin(@RequestBody Map<String, String> body) {
+        String token = body != null ? body.get("token") : null;
+        if (token == null || token.isBlank()) {
+            return ResponseEntity.badRequest().body(Collections.singletonMap("error", "Missing token"));
+        }
+        try {
+            AuthResponse authResponse = authenticationService.googleLogin(token);
+            return ResponseEntity.ok(authResponse);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(401).body(Collections.singletonMap("error", e.getMessage()));
         }
     }
 
