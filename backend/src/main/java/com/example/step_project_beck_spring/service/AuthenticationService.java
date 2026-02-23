@@ -6,6 +6,7 @@ import com.example.step_project_beck_spring.request.LoginRequest;
 import com.example.step_project_beck_spring.request.RegisterRequest;
 import com.example.step_project_beck_spring.entities.User;
 import com.example.step_project_beck_spring.repository.UserRepository;
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
 import com.google.firebase.auth.UserRecord;
@@ -17,6 +18,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -26,12 +28,18 @@ public class AuthenticationService {
     private final UserRepository userRepository;
     private final JwtService jwtService;
     private final RestTemplate restTemplate;
+    private final Optional<FirebaseApp> firebaseApp;
 
     @Value("${firebase.web-api-key}")
     private String firebaseWebApiKey;
 
     /** РЕЄСТРАЦІЯ */
     public AuthResponse register(RegisterRequest request) {
+        if (firebaseApp.isEmpty()) {
+            throw new IllegalStateException(
+                    "Registration is disabled: FIREBASE_SERVICE_ACCOUNT_JSON is not set. Add it in Heroku Config Vars to enable email/password sign-up."
+            );
+        }
         if (userRepository.findByEmail(request.email()).isPresent()) {
             throw new RuntimeException("Email already taken / Цей email вже зайнятий");
         }
