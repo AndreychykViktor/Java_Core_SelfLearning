@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "cd frontend && npm ci && npm run build && mkdir -p ../backend/src/main/resources/static && cp -r dist/* ../backend/src/main/resources/static/"
+    "build": "cd frontend && npm ci --silent --no-audit && npm run build && mkdir -p ../backend/src/main/resources/static && cp -r dist/* ../backend/src/main/resources/static/"
   },
   "engines": {
     "node": ">=18"
