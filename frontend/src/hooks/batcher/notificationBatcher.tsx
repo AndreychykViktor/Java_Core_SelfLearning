@@ -2,15 +2,15 @@ import { create, windowScheduler } from "@yornaath/batshit";
 import { API_URL } from "../../constants/env.ts";
 import type { Notification } from "../../types/Notification.ts";
 
-export const notificationBatcher = create<Notification, number>({
-  fetcher: async (ids: number[]) => {
+export const notificationBatcher = create<Notification, string>({
+  fetcher: async (ids: string[]) => {
     const res = await fetch(`${API_URL}/api/notifications/get-notifications`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(ids),
     });
 
-    if (!res.ok) throw new Error("Failed to fetch posts");
+    if (!res.ok) throw new Error("Failed to fetch notifications");
     return await res.json();
   },
 
@@ -18,7 +18,7 @@ export const notificationBatcher = create<Notification, number>({
     if (!Array.isArray(results)) {
       throw new Error("Expected array of notifications");
     }
-    const match = results.find((p) => p.id === id);
+    const match = results.find((p) => String(p.id) === id);
     if (!match) throw new Error("Notification not found for id: " + id);
     return match;
   },

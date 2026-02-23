@@ -9,8 +9,9 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
-public interface ChatReadStatusRepository extends JpaRepository<ChatReadStatus, Long> {
+public interface ChatReadStatusRepository extends JpaRepository<ChatReadStatus, UUID> {
 
     Optional<ChatReadStatus> findByThreadAndUser(ChatThread thread, User user);
     

@@ -13,7 +13,7 @@ import { PostInteractionRow } from "./TweetLayout/PostInteractionRow.tsx";
 import { Pinned } from "./tweetInfo/Pinned.tsx";
 
 type TweetProps = {
-  postId: number;
+  postId: string | number;
   isModal?: boolean;
   isParentPost?: boolean;
   postType?: PostType;
@@ -29,13 +29,14 @@ function Tweet({
   isPinned,
   repostUserId,
 }: TweetProps) {
-  const { data: post } = usePost(postId);
+  const postIdStr = String(postId);
+  const { data: post } = usePost(postIdStr);
 
-  const { data: postUser } = useUser(post?.userId ?? -1);
+  const { data: postUser } = useUser((post as { author?: { id: string }; userId?: number })?.author?.id ?? post?.userId ?? -1);
 
   const { data: repostUser } = useUser(repostUserId ?? -1);
 
-  const retweeted = repostUser && repostUser?.retweets.includes(postId);
+  const retweeted = repostUser && repostUser?.retweets.includes(postId as unknown as number);
 
   const isMainPost = postType == "MainPost";
   const isReplyFeedPost = postType == "ReplyFeedPost";
@@ -56,7 +57,7 @@ function Tweet({
 
   const navigateToPost = () => {
     if (!isMainPost) {
-      navigate("/tweet/" + postId);
+      navigate("/tweet/" + postIdStr);
     }
   };
 
@@ -79,7 +80,7 @@ function Tweet({
             }`}
           >
             {/* SEPERATE ROW FOR POST PARENT - ONLY FOR POSTS THAT ARE REPLIES */}
-            {hasParent && post.parentId && (
+            {hasParent && post.parentId != null && (
               <Tweet postId={post.parentId} isParentPost={true} />
             )}
 

@@ -5,7 +5,7 @@ type FeedUpdateParams = {
   queryClient: QueryClient;
   action: string;
   currentUserId: number;
-  postId: number;
+  postId: string | number;
   isRemoving: boolean;
 };
 
@@ -25,11 +25,12 @@ export function updateFirstPageFeed({
   const newPages = [...previousFeed.pages];
   const firstPage = newPages[0];
 
+  const idStr = String(postId);
   const updatedFirstPage: FeedPage = {
     ...firstPage,
     posts: isRemoving
-      ? firstPage.posts.filter((id) => id !== postId)
-      : [postId, ...firstPage.posts],
+      ? firstPage.posts.filter((id) => id !== idStr)
+      : [idStr, ...firstPage.posts],
   };
 
   newPages[0] = updatedFirstPage;

@@ -17,6 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * REST-контролер для роботи з постами
@@ -131,6 +132,28 @@ public class PostController {
         Pageable pageable = PageRequest.of(page, size);
         Page<PostDto> recommended = postService.getRecommended(pageable);
         return ResponseEntity.ok(recommended);
+    }
+
+    /**
+     * Батч-отримання постів за списком ID (для стрічки фронту).
+     * POST /api/posts/get-posts, body: ["uuid1", "uuid2", ...]
+     */
+    @PostMapping("/get-posts")
+    public ResponseEntity<List<PostDto>> getPostsByIds(@RequestBody List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return ResponseEntity.ok(List.of());
+        }
+        List<PostDto> list = ids.stream()
+                .map(idStr -> {
+                    try {
+                        return postService.getPostById(UUID.fromString(idStr));
+                    } catch (Exception e) {
+                        return null;
+                    }
+                })
+                .filter(p -> p != null)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(list);
     }
 
     /**

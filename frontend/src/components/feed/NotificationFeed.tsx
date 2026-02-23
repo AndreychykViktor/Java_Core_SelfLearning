@@ -4,8 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { NoContentMessage } from "./NoContentMessage.tsx";
 
 type NotificationFeedProps = {
-  tempUnreads?: number[];
-  notificationIds: number[];
+  tempUnreads?: (string | number)[];
+  notificationIds: string[];
   isLoading?: boolean;
   fetchNextPage?: () => void;
   hasNextPage?: boolean;
@@ -26,14 +26,14 @@ function NotificationFeed({
           <div className="flex flex-col w-full">
             {notificationIds.map((id) => (
               <motion.div
-                key={id}
+                key={String(id)}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0, transition: { duration: 0.5 } }}
                 exit={{ opacity: 0, y: -10, transition: { duration: 0.2 } }}
                 layout
               >
                 <Notification
-                  isTempUnseen={tempUnreads?.includes(id)}
+                  isTempUnseen={tempUnreads?.includes(id as string | number)}
                   notificationId={id}
                 />
               </motion.div>

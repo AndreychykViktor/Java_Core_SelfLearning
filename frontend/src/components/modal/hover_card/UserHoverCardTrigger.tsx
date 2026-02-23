@@ -3,7 +3,7 @@ import { UserHoverCard } from "./UserHoverCard.tsx";
 import type { ReactNode } from "react";
 
 type Props = {
-  userId: number;
+  userId: string | number;
   children: ReactNode;
 };
 

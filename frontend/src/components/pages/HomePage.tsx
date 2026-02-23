@@ -17,7 +17,7 @@ function HomePage() {
     useInfiniteFeed(activeTab, currentUser?.id);
 
   const postIds = useMemo(() => {
-    const seen = new Set<number>();
+    const seen = new Set<string>();
     return (
       data?.pages.flatMap((page) =>
         page.posts.filter((id) => {

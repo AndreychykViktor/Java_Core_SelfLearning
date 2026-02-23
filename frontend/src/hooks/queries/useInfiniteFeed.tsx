@@ -3,7 +3,7 @@ import type { FeedType } from "../../types/FeedType.ts";
 import { API_URL } from "../../constants/env.ts";
 
 export type FeedPage = {
-  posts: number[];
+  posts: string[];
   nextCursor: number | null;
 };
 

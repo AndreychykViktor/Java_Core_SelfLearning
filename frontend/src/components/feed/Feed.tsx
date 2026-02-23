@@ -10,7 +10,7 @@ import type { PostType } from "../../types/PostType.ts";
 import Tweet from "../tweet/Tweet.tsx";
 
 type FeedProps = {
-  postIdsArray: number[];
+  postIdsArray: string[];
   isLoading?: boolean;
   fetchNextPage?: () => void;
   hasNextPage?: boolean;

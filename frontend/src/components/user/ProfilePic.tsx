@@ -3,7 +3,7 @@ import { useUser } from "../../hooks/queries/useUser.tsx";
 import { useLocation } from "react-router-dom";
 
 type ProfilePicComponentProps = {
-  userId?: number;
+  userId?: string | number;
   disableNavigation?: boolean;
   showForSample?: boolean;
 };

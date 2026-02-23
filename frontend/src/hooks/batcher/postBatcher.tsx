@@ -2,8 +2,8 @@ import { create, windowScheduler } from "@yornaath/batshit";
 import type { Post } from "../../types/Post.ts";
 import { API_URL } from "../../constants/env.ts";
 
-export const postBatcher = create<Post, number>({
-  fetcher: async (ids: number[]) => {
+export const postBatcher = create<Post, string>({
+  fetcher: async (ids: string[]) => {
     const res = await fetch(`${API_URL}/api/posts/get-posts`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -18,7 +18,7 @@ export const postBatcher = create<Post, number>({
     if (!Array.isArray(results)) {
       throw new Error("Expected array of posts");
     }
-    const match = results.find((p) => p.id === id);
+    const match = results.find((p) => String(p.id) === id);
     if (!match) throw new Error("Post not found for id: " + id);
     return match;
   },

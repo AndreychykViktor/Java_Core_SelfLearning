@@ -9,14 +9,13 @@ import { useCurrentUser } from "../../hooks/auth/useCurrentUser.tsx";
 
 function FullTweet() {
   const { postId } = useParams();
-  const numericPostId = Number(postId);
   const { data: currentUser } = useCurrentUser();
 
-  if (!postId || isNaN(numericPostId)) {
+  if (!postId || postId.length < 10) {
     return <div className="text-white">Invalid post ID.</div>;
   }
 
-  const { data: post } = usePost(parseInt(postId));
+  const { data: post } = usePost(postId);
 
   const { setHeaderContent } = useContext(HeaderContentContext);
   useEffect(() => {
@@ -31,14 +30,14 @@ function FullTweet() {
     <div className="flex flex-col h-full w-full grow scrollbar-blue overflow-y-auto text-white xl:border-x border-twitterBorder">
       {post && (
         <>
-          <Tweet key={postId} postType={"MainPost"} postId={numericPostId} />
+          <Tweet key={postId} postType={"MainPost"} postId={postId} />
 
           {currentUser && <ComposeTweet parentId={post.id} />}
 
-          {post && post.replies.length > 0 && (
+          {post && post.replies?.length > 0 && (
             <Feed
               key={post.replies.length}
-              postIdsArray={post.replies}
+              postIdsArray={(post.replies as unknown) as string[]}
               reverseFeed={true}
             />
           )}

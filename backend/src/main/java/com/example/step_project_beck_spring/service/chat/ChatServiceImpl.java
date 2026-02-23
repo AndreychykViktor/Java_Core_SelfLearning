@@ -22,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -68,7 +69,7 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     @Transactional
-    public List<ChatMessageResponse> getMessagesForThread(Long threadId, User currentUser) {
+    public List<ChatMessageResponse> getMessagesForThread(UUID threadId, User currentUser) {
         ChatThread thread = threadRepository.findById(threadId)
                 .orElseThrow(() -> new EntityNotFoundException("Chat thread not found: " + threadId));
         validateParticipation(thread, currentUser);
@@ -285,7 +286,7 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     @Transactional
-    public void deleteThread(Long threadId, User user) {
+    public void deleteThread(UUID threadId, User user) {
         ChatThread thread = threadRepository.findById(threadId)
                 .orElseThrow(() -> new EntityNotFoundException("Chat thread not found: " + threadId));
         
@@ -311,7 +312,7 @@ public class ChatServiceImpl implements ChatService {
     
     @Override
     @Transactional
-    public void deleteMessage(Long messageId, User user) {
+    public void deleteMessage(UUID messageId, User user) {
         ChatMessage message = messageRepository.findById(messageId)
                 .orElseThrow(() -> new EntityNotFoundException("Chat message not found: " + messageId));
         
@@ -330,7 +331,7 @@ public class ChatServiceImpl implements ChatService {
 
     @Override
     @Transactional
-    public void markThreadAsRead(Long threadId, User user) {
+    public void markThreadAsRead(UUID threadId, User user) {
         ChatThread thread = threadRepository.findById(threadId)
                 .orElseThrow(() -> new EntityNotFoundException("Chat thread not found: " + threadId));
         validateParticipation(thread, user);

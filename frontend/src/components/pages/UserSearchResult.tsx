@@ -5,7 +5,7 @@ import ProfilePic from "../user/ProfilePic.tsx";
 import UsernameComponent from "../user/UsernameComponent.tsx";
 import { UserHoverCardTrigger } from "../modal/hover_card/UserHoverCardTrigger.tsx";
 
-export function UserSearchResult({ userId }: { userId: number }) {
+export function UserSearchResult({ userId }: { userId: string | number }) {
   const { data: user } = useUser(userId);
   const navigate = useNavigate();
 

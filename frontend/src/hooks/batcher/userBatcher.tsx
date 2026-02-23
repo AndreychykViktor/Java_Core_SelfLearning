@@ -2,8 +2,8 @@ import { create, windowScheduler } from "@yornaath/batshit";
 import type { User } from "../../types/User.ts";
 import { API_URL } from "../../constants/env.ts";
 
-export const userBatcher = create<User, number>({
-  fetcher: async (ids: number[]) => {
+export const userBatcher = create<User, string>({
+  fetcher: async (ids: string[]) => {
     const res = await fetch(`${API_URL}/api/users/get-users`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -18,7 +18,7 @@ export const userBatcher = create<User, number>({
     if (!Array.isArray(results)) {
       throw new Error("Expected array of users");
     }
-    const match = results.find((u) => u.id === id);
+    const match = results.find((u) => String(u.id) === id);
     if (!match) throw new Error("User not found for id: " + id);
     return match;
   },

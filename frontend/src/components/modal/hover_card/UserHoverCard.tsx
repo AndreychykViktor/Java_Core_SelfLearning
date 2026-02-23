@@ -9,7 +9,7 @@ import { useModal } from "../../../context/ModalProvider.tsx";
 import { useCurrentUser } from "../../../hooks/auth/useCurrentUser.tsx";
 
 type Props = {
-  userId: number;
+  userId: string | number;
 };
 
 export function UserHoverCard({ userId }: Props) {

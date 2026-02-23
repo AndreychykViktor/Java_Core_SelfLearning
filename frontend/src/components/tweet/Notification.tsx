@@ -6,7 +6,7 @@ import { useUser } from "../../hooks/queries/useUser.tsx";
 import { useNotification } from "../../hooks/queries/useNotification.tsx";
 import { UserHoverCardTrigger } from "../modal/hover_card/UserHoverCardTrigger.tsx";
 type NotificationTemplateProps = {
-  notificationId: number;
+  notificationId: string | number;
   isTempUnseen?: boolean;
 };
 

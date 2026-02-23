@@ -11,7 +11,7 @@ function NotificationPage() {
   const { setHeaderContent } = useContext(HeaderContentContext);
 
   const { data: unseenIds = [] } = useUnseenNotificationIds();
-  const [tempUnread, setTempUnread] = useState<number[]>([]);
+  const [tempUnread, setTempUnread] = useState<(string | number)[]>([]);
 
   const queryClient = useQueryClient();
 
@@ -34,7 +34,7 @@ function NotificationPage() {
     useInfiniteFeed("Notifications", currentUser?.id);
 
   const notificationIds = useMemo(() => {
-    const seen = new Set<number>();
+    const seen = new Set<string>();
     return (
       data?.pages.flatMap((page) =>
         page.posts.filter((id) => {

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { API_URL } from "../../constants/env.ts";
 
 export const useTopFiveUsers = () => {
-  return useQuery<number[]>({
+  return useQuery<string[]>({
     queryKey: ["topFiveUsers"],
     queryFn: async () => {
       const res = await fetch(`${API_URL}/api/users/get-top-five`);
