@@ -5,6 +5,7 @@ import com.example.step_project_beck_spring.handler.OAuth2AuthenticationSuccessH
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -42,6 +43,8 @@ public class SecurityConfig {
                         .requestMatchers("/", "/index.html", "/login.html", "/chat.html",
                                 "/favicon.ico", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
 
+                        // Захищені auth-ендпоінти (потрібен JWT)
+                        .requestMatchers("/api/auth/me", "/api/auth/update-profile").authenticated()
                         // Публічні API (реєстрація, логін, Google OAuth)
                         .requestMatchers("/api/auth/**", "/oauth2/**", "/login/oauth2/code/**").permitAll()
 
@@ -57,6 +60,9 @@ public class SecurityConfig {
                                 "/api/likes/**",
                                 "/api/follow/**",
                                 "/api/notifications/**").authenticated()
+
+                        // SPA: усі GET (крім /api) — без авторизації, щоб працювали маршрути React
+                        .requestMatchers(HttpMethod.GET, "/**").permitAll()
 
                         // Все інше — вимагає авторизації
                         .anyRequest().authenticated()
@@ -97,9 +103,10 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
 
-        config.setAllowedOrigins(List.of(
-                "https://widi-rho.vercel.app",      // продакшн
-                "http://localhost:5173"             // локальний фронт
+        config.setAllowedOriginPatterns(List.of(
+                "https://*.herokuapp.com",
+                "http://localhost:*",
+                "https://widi-rho.vercel.app"
         ));
         // Дозволяємо методи, які потрібні
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));

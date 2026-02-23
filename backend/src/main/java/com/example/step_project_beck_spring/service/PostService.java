@@ -49,10 +49,16 @@ public class PostService {
         User author = userRepository.findById(authorId)
                 .orElseThrow(() -> new IllegalArgumentException("Автор не знайдено"));
 
+        Post replyToPost = null;
+        if (request.getParentId() != null) {
+            replyToPost = postRepository.findById(request.getParentId())
+                    .orElse(null);
+        }
         Post post = Post.builder()
                 .content(request.getContent())
                 .imageUrl(request.getImageUrl())
                 .author(author)
+                .replyToPost(replyToPost)
                 .build();
 
         Post saved = postRepository.save(post);

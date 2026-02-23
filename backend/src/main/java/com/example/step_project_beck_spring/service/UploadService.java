@@ -7,6 +7,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 import java.util.Map;
 import java.util.UUID;
 
@@ -98,5 +101,27 @@ public class UploadService {
             }
         }
         return null;
+    }
+
+    /**
+     * Завантажує файл на Cloudinary (серверна загрузка).
+     * Використовується для multipart-ендпоінтів (пости, аватар, банер).
+     *
+     * @param file   файл зображення
+     * @param folder папка в Cloudinary (наприклад users/avatars/{userId})
+     * @return URL завантаженого зображення (secure_url), або null якщо file порожній
+     */
+    @SuppressWarnings("unchecked")
+    public String uploadImage(MultipartFile file, String folder) {
+        if (file == null || file.isEmpty()) return null;
+        try {
+            Map<String, Object> options = ObjectUtils.asMap("folder", folder);
+            Map<String, Object> result = cloudinary.uploader().upload(file.getBytes(), options);
+            return (String) result.get("secure_url");
+        } catch (IOException e) {
+            throw new RuntimeException("Failed to read file for upload", e);
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to upload image to Cloudinary", e);
+        }
     }
 }

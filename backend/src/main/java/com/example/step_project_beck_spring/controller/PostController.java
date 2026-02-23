@@ -3,7 +3,9 @@ package com.example.step_project_beck_spring.controller;
 import com.example.step_project_beck_spring.dto.PostDto;
 import com.example.step_project_beck_spring.request.CreatePostRequest;
 import com.example.step_project_beck_spring.request.UpdatePostRequest;
+import com.example.step_project_beck_spring.service.CurrentUserService;
 import com.example.step_project_beck_spring.service.PostService;
+import com.example.step_project_beck_spring.service.UploadService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -11,7 +13,9 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -24,6 +28,8 @@ import java.util.UUID;
 public class PostController {
 
     private final PostService postService;
+    private final UploadService uploadService;
+    private final CurrentUserService currentUserService;
 
     /**
      * Створює новий пост
@@ -34,6 +40,34 @@ public class PostController {
      */
     @PostMapping
     public ResponseEntity<PostDto> createPost(@Valid @RequestBody CreatePostRequest request) {
+        PostDto created = postService.createPost(request);
+        return ResponseEntity.ok(created);
+    }
+
+    /**
+     * Створює пост з multipart (форма з текстом та файлами).
+     * Фронт надсилає: text, parentId (опціонально), images (файли).
+     * Перше зображення завантажується в Cloudinary, решта ігноруються.
+     */
+    @PostMapping("/create")
+    public ResponseEntity<PostDto> createPostMultipart(
+            @RequestParam(value = "text", required = false) String text,
+            @RequestParam(value = "parentId", required = false) UUID parentId,
+            @RequestParam(value = "images", required = false) List<MultipartFile> images) {
+        UUID userId = currentUserService.getCurrentUserId();
+        String folder = "posts/" + userId;
+        String imageUrl = null;
+        if (images != null && !images.isEmpty() && !images.get(0).isEmpty()) {
+            imageUrl = uploadService.uploadImage(images.get(0), folder);
+        }
+        String content = (text != null && !text.isBlank()) ? text : (imageUrl != null ? " " : "");
+        if (content.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
+        CreatePostRequest request = new CreatePostRequest();
+        request.setContent(content);
+        request.setImageUrl(imageUrl);
+        request.setParentId(parentId);
         PostDto created = postService.createPost(request);
         return ResponseEntity.ok(created);
     }

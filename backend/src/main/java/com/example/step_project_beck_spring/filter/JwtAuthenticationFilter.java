@@ -38,12 +38,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     /**
      * Визначає, чи потрібно застосовувати фільтр для цього запиту.
-     * Повністю вимикаємо фільтр для /api/auth/** та /ws/**
+     * Вимикаємо фільтр для публічних auth-ендпоінтів (login, register, …) та /ws/**.
+     * Для /api/auth/me та /api/auth/update-profile фільтр працює (потрібен JWT).
      */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        return path != null && (path.startsWith("/api/auth/") || path.startsWith("/ws/"));
+        if (path == null) return false;
+        if (path.startsWith("/ws/")) return true;
+        if (!path.startsWith("/api/auth/")) return false;
+        return !path.startsWith("/api/auth/me") && !path.startsWith("/api/auth/update-profile");
     }
 
     /**
@@ -57,12 +61,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String jwt = null;
 
-        // Шукаємо тільки в куках (назва куки саме "jwt")
-        if (request.getCookies() != null) {
+        // Спочатку перевіряємо заголовок Authorization: Bearer <token> (для SPA)
+        String authHeader = request.getHeader("Authorization");
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            jwt = authHeader.substring(7);
+        }
+        // Інакше — кука "jwt"
+        if (jwt == null && request.getCookies() != null) {
             for (Cookie cookie : request.getCookies()) {
                 if ("jwt".equals(cookie.getName())) {
                     jwt = cookie.getValue();
-                    break; // знайшли — виходимо з циклу
+                    break;
                 }
             }
         }

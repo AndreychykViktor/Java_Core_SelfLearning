@@ -27,6 +27,9 @@ public class CreatePostRequest {
      */
     private String imageUrl;
 
+    /** ID поста, на який це відповідь (опціонально). */
+    private java.util.UUID parentId;
+
     /**
      * Геттер для вмісту поста
      *
@@ -61,5 +64,13 @@ public class CreatePostRequest {
      */
     public void setImageUrl(String imageUrl) {
         this.imageUrl = imageUrl;
+    }
+
+    public java.util.UUID getParentId() {
+        return parentId;
+    }
+
+    public void setParentId(java.util.UUID parentId) {
+        this.parentId = parentId;
     }
 }
