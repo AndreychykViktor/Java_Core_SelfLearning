@@ -34,7 +34,7 @@ function HomePage() {
   }, []);
 
   return (
-    <div className="h-full w-full flex flex-col overflow-x-wrap xl:border-x border-twitterBorder">
+    <div className="h-full w-full flex flex-col overflow-x-wrap xl:border-x border-twitterBorder min-h-0">
       {currentUser && (
         <div className="h-fit">
           <TabList
@@ -44,7 +44,7 @@ function HomePage() {
           />
         </div>
       )}
-      <div className="h-full flex flex-col grow w-full scrollbar-blue overflow-y-auto">
+      <div className="h-full flex flex-col grow w-full min-h-0 scrollbar-blue overflow-y-auto">
         {currentUser && (
           <div className="hidden xl:flex xl:w-full">
             <ComposeTweet />

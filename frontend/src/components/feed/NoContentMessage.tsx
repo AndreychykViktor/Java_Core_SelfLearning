@@ -16,17 +16,19 @@ export function NoContentMessage({ tabType, userId }: NoContentYetProps) {
       case "Bookmarks":
       case "Notifications":
       case "Following":
+      case "For You":
         return false;
-
       default:
         return true;
     }
   };
 
-  const displayUser = shouldShowUsername() ? "@" + user?.username : "";
+  const displayUser = shouldShowUsername() && user?.username ? "@" + user.username : "";
 
   function determineTabName() {
     switch (tabType) {
+      case "For You":
+        return "Welcome to your feed";
       case "Tweets":
         return "hasn't tweeted";
       case "Media":
@@ -41,11 +43,15 @@ export function NoContentMessage({ tabType, userId }: NoContentYetProps) {
         return "hasn't replied to any tweets";
       case "Following":
         return "Nothing to see here - yet";
+      default:
+        return "Nothing here yet";
     }
   }
 
   function determineSubMessage() {
     switch (tabType) {
+      case "For You":
+        return "Sign in with Google to see posts from people you follow.";
       case "Tweets":
         return "Once they do, you'll find those posts here";
       case "Media":
@@ -60,6 +66,8 @@ export function NoContentMessage({ tabType, userId }: NoContentYetProps) {
         return "Once they do, you'll find those posts here";
       case "Following":
         return "When you follow someone, their Tweets will show up here.";
+      default:
+        return "Sign in to get started.";
     }
   }
 
@@ -73,9 +81,16 @@ export function NoContentMessage({ tabType, userId }: NoContentYetProps) {
         ) : (
           tabType && (
             <>
-              <img className="h-auto" src={`/images/no-${tabType}.png`} />
+              <img
+                className="h-auto max-w-[200px]"
+                src={`/images/no-${String(tabType).replace(/\s+/g, "-")}.png`}
+                alt=""
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = "none";
+                }}
+              />
               <p className="text-twitterText text-center font-bold text-2xl">
-                {displayUser} {determineTabName()}
+                {displayUser ? `${displayUser} ` : ""}{determineTabName()}
               </p>
               <p className="text-twitterTextAlt text-center">
                 {determineSubMessage()}
