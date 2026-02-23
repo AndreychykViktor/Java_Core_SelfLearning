@@ -3,7 +3,7 @@ import type { FeedType } from "../../types/FeedType.ts";
 
 type NoContentYetProps = {
   tabType: FeedType;
-  userId?: number;
+  userId?: number | string;
 };
 
 export type NoContentYetMessageType = {};

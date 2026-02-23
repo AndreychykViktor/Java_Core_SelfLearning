@@ -12,7 +12,7 @@ export const useInfiniteFeed = (type: FeedType, userId?: number | string) => {
     FeedPage,
     Error,
     InfiniteData<FeedPage>,
-    [string, FeedType, number? | string?],
+    [string, FeedType, (number | string)?],
     number
   >({
     queryKey: ["feed", type, userId],

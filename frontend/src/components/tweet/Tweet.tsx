@@ -18,7 +18,7 @@ type TweetProps = {
   isParentPost?: boolean;
   postType?: PostType;
   isPinned?: boolean;
-  repostUserId?: number;
+  repostUserId?: number | string;
 };
 
 function Tweet({
