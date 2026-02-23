@@ -39,9 +39,9 @@ public class SecurityConfig {
                         // Swagger UI та API документація доступні без автентифікації
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**", "/swagger-resources/**", "/webjars/**").permitAll()
                         
-                        // Публічні сторінки та статичні файли
+                        // Публічні сторінки та статичні файли (Vite кладе CSS/JS у /assets/)
                         .requestMatchers("/", "/index.html", "/login.html", "/chat.html",
-                                "/favicon.ico", "/**/*.html", "/**/*.css", "/**/*.js").permitAll()
+                                "/favicon.ico", "/assets/**").permitAll()
 
                         // Захищені auth-ендпоінти (потрібен JWT)
                         .requestMatchers("/api/auth/me", "/api/auth/update-profile").authenticated()
