@@ -1,6 +1,7 @@
 import { create, windowScheduler } from "@yornaath/batshit";
 import type { Post } from "../../types/Post.ts";
 import { API_URL } from "../../constants/env.ts";
+import { normalizePost } from "../../utils/normalizePost.ts";
 
 export const postBatcher = create<Post, string>({
   fetcher: async (ids: string[]) => {
@@ -15,7 +16,11 @@ export const postBatcher = create<Post, string>({
     });
 
     if (!res.ok) throw new Error("Failed to fetch posts");
-    return await res.json();
+    const raw = await res.json();
+    const list: Post[] = Array.isArray(raw)
+      ? raw.map((p: unknown) => normalizePost(p as Parameters<typeof normalizePost>[0]))
+      : [];
+    return list as never;
   },
 
   resolver: (results, id) => {

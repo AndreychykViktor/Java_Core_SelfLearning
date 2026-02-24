@@ -27,13 +27,19 @@ function TweetInteractions({
   const { setModalType, setModalData } = useModal();
   const { data: post } = usePost(postId);
 
-  const likeList = post?.likedBy ?? [];
+  const likeList =
+    (post?.likedBy?.length ? post.likedBy : null) ??
+    (typeof post?.likesCount === "number" ? Array(post.likesCount).fill(0) : []);
   const bookmarkList = post?.bookmarkedBy ?? [];
-  const replyList = post?.replies ?? [];
-  const retweetedByList = post?.retweetedBy ?? [];
+  const replyList =
+    (post?.replies?.length ? post.replies : null) ??
+    (typeof post?.commentsCount === "number" ? Array(post.commentsCount).fill(0) : []);
+  const retweetedByList =
+    (post?.retweetedBy?.length ? post.retweetedBy : null) ??
+    (typeof post?.repostsCount === "number" ? Array(post.repostsCount).fill(0) : []);
 
-  const isLiked = likeList?.includes(currentUser?.id ?? -1);
-  const isBookmarked = bookmarkList?.includes(currentUser?.id ?? -1);
+  const isLiked = post?.liked === true || likeList?.includes(currentUser?.id ?? -1);
+  const isBookmarked = post?.saved === true || bookmarkList?.includes(currentUser?.id ?? -1);
   const isRetweeted = retweetedByList?.includes(currentUser?.id ?? -1);
 
   const likeMutation = useLikePost(postId, currentUser?.id, {

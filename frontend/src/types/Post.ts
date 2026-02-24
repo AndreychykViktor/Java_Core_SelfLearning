@@ -13,4 +13,12 @@ export type Post = {
   postMedia: PostMedia[];
   pollId?: number;
   pollExpiryTimeStamp: string;
+  /** З бекенду (PostDto): чи лайкнув поточний користувач */
+  liked?: boolean;
+  /** З бекенду (PostDto): чи збережено в закладки */
+  saved?: boolean;
+  /** З бекенду: кількість коментарів (для відображення) */
+  commentsCount?: number;
+  likesCount?: number;
+  repostsCount?: number;
 };
