@@ -93,4 +93,11 @@ public interface PostRepository extends JpaRepository<Post, UUID> {
      * @return true — якщо пост існує і належить цьому автору
      */
     boolean existsByIdAndAuthorId(UUID id, UUID authorId);
+
+    /**
+     * Знайти репост: пост, який автор authorId зробив репостом поста repostedPostId
+     */
+    java.util.Optional<Post> findByAuthorIdAndRepostedPostId(UUID authorId, UUID repostedPostId);
+
+    boolean existsByAuthorIdAndRepostedPostId(UUID authorId, UUID repostedPostId);
 }

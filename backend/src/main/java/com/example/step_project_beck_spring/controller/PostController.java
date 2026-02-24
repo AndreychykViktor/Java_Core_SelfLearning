@@ -1,6 +1,7 @@
 package com.example.step_project_beck_spring.controller;
 
 import com.example.step_project_beck_spring.dto.PostDto;
+import com.example.step_project_beck_spring.dto.RepostResponse;
 import com.example.step_project_beck_spring.request.CreatePostRequest;
 import com.example.step_project_beck_spring.request.UpdatePostRequest;
 import com.example.step_project_beck_spring.service.CurrentUserService;
@@ -225,5 +226,15 @@ public class PostController {
         Pageable pageable = PageRequest.of(page, size);
         Page<PostDto> saved = postService.getSavedPosts(pageable);
         return ResponseEntity.ok(saved);
+    }
+
+    @PostMapping("/{id}/repost")
+    public ResponseEntity<RepostResponse> createRepost(@PathVariable UUID id) {
+        return ResponseEntity.ok(postService.createRepost(id));
+    }
+
+    @DeleteMapping("/{id}/repost")
+    public ResponseEntity<RepostResponse> deleteRepost(@PathVariable UUID id) {
+        return ResponseEntity.ok(postService.deleteRepost(id));
     }
 }

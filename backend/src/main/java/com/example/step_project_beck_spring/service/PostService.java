@@ -1,6 +1,7 @@
 package com.example.step_project_beck_spring.service;
 
 import com.example.step_project_beck_spring.dto.PostDto;
+import com.example.step_project_beck_spring.dto.RepostResponse;
 import com.example.step_project_beck_spring.dto.UserSummaryDto;
 import com.example.step_project_beck_spring.entities.Post;
 import com.example.step_project_beck_spring.entities.SavedPost;
@@ -246,6 +247,7 @@ public class PostService {
 
         boolean isLiked = likeRepository.findByUserAndPost(currentUser, post).isPresent();
         boolean isSaved = savedPostRepository.existsByUserIdAndPostId(currentUser.getId(), post.getId());
+        boolean isReposted = postRepository.existsByAuthorIdAndRepostedPostId(currentUser.getId(), post.getId());
 
         UserSummaryDto authorDto = new UserSummaryDto(
                 post.getAuthor().getId(),
@@ -267,6 +269,46 @@ public class PostService {
                 .quotesCount(post.getQuotesCount())
                 .liked(isLiked)
                 .saved(isSaved)
+                .reposted(isReposted)
                 .build();
+    }
+
+    /**
+     * Репост поста поточним користувачем (створює новий пост-репост).
+     * Ідемпотентно: якщо вже зрепостив — нічого не робить.
+     */
+    @Transactional
+    public RepostResponse createRepost(UUID postId) {
+        UUID userId = currentUserService.getCurrentUserId();
+        User user = userRepository.findById(userId).orElseThrow(() -> new IllegalArgumentException("User not found"));
+        Post original = postRepository.findById(postId).orElseThrow(() -> new IllegalArgumentException("Post not found"));
+        if (postRepository.existsByAuthorIdAndRepostedPostId(userId, postId)) {
+            return RepostResponse.builder().reposted(true).repostsCount(original.getRepostsCount()).build();
+        }
+        Post repost = Post.builder()
+                .content(" ")
+                .author(user)
+                .repostedPost(original)
+                .build();
+        postRepository.save(repost);
+        original.setRepostsCount(original.getRepostsCount() + 1);
+        postRepository.save(original);
+        return RepostResponse.builder().reposted(true).repostsCount(original.getRepostsCount()).build();
+    }
+
+    /**
+     * Зняти репост поста поточним користувачем.
+     */
+    @Transactional
+    public RepostResponse deleteRepost(UUID postId) {
+        UUID userId = currentUserService.getCurrentUserId();
+        Post original = postRepository.findById(postId).orElseThrow(() -> new IllegalArgumentException("Post not found"));
+        postRepository.findByAuthorIdAndRepostedPostId(userId, postId).ifPresent(repostPost -> {
+            postRepository.delete(repostPost);
+            original.setRepostsCount(Math.max(0, original.getRepostsCount() - 1));
+            postRepository.save(original);
+        });
+        boolean stillReposted = postRepository.existsByAuthorIdAndRepostedPostId(userId, postId);
+        return RepostResponse.builder().reposted(stillReposted).repostsCount(original.getRepostsCount()).build();
     }
 }

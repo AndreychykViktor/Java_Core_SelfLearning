@@ -17,6 +17,8 @@ export type Post = {
   liked?: boolean;
   /** З бекенду (PostDto): чи збережено в закладки */
   saved?: boolean;
+  /** З бекенду (PostDto): чи зрепостив поточний користувач */
+  reposted?: boolean;
   /** З бекенду: кількість коментарів (для відображення) */
   commentsCount?: number;
   likesCount?: number;

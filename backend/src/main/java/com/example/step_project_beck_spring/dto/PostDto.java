@@ -45,9 +45,12 @@ public class PostDto {
     /** Кількість цитат цього поста (quote posts) */
     private int quotesCount;
 
-    /** Чи лайкнув пост*/
+    /** Чи лайкнув пост поточний користувач */
     private boolean liked;
 
-    /** Чи зберіг пост*/
+    /** Чи зберіг пост поточний користувач */
     private boolean saved;
+
+    /** Чи зробив репост поточний користувач */
+    private boolean reposted;
 }

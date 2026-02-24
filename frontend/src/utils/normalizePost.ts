@@ -16,6 +16,7 @@ type ApiPost = {
   quotesCount?: number;
   liked?: boolean;
   saved?: boolean;
+  reposted?: boolean;
   parentId?: string;
   replies?: unknown[];
   postMedia?: unknown[];
@@ -76,6 +77,7 @@ export function normalizePost(api: ApiPost | null | undefined): Post {
     pollExpiryTimeStamp: "",
     liked: api.liked,
     saved: api.saved,
+    reposted: api.reposted,
     parentId: api.parentId,
     commentsCount: typeof api.commentsCount === "number" ? api.commentsCount : undefined,
     likesCount: typeof api.likesCount === "number" ? api.likesCount : undefined,
