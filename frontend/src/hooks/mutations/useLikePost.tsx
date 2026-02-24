@@ -10,17 +10,22 @@ export const useLikePost = (
 ) => {
   const queryClient = useQueryClient();
 
-  return useMutation<Post, Error, { isLiked: boolean }, { previous: Post | null | undefined }>({
+  return useMutation<
+    { liked: boolean; totalLikes: number },
+    Error,
+    { isLiked: boolean },
+    { previous: Post | null | undefined }
+  >({
     mutationFn: async (_vars) => {
-      if (currentUserId == null) throw new Error("Not authenticated");
       const token = localStorage.getItem("jwt");
+      if (!token) throw new Error("Not authenticated");
       const res = await fetch(`${API_URL}/api/likes/${postId}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify({ userId: currentUserId }),
+        body: "{}",
       });
       if (!res.ok) throw new Error("Like toggle failed");
       return await res.json();
@@ -32,13 +37,10 @@ export const useLikePost = (
       const previous = queryClient.getQueryData<Post>(["post", postId]);
       if (!previous) return { previous: null };
 
-      const newLikedBy = isLiked
-        ? previous.likedBy.filter((id) => id !== currentUserId)
-        : [...previous.likedBy, currentUserId!];
-
       const optimisticPost: Post = {
         ...previous,
-        likedBy: newLikedBy,
+        liked: !isLiked,
+        likesCount: Math.max(0, (previous.likesCount ?? previous.likedBy?.length ?? 0) + (isLiked ? -1 : 1)),
       };
 
       queryClient.setQueryData(["post", postId], optimisticPost);
@@ -62,8 +64,17 @@ export const useLikePost = (
       }
     },
 
-    onSuccess: (updatedPost) => {
-      onUpdate?.(updatedPost);
+    onSuccess: (likeDto: { liked?: boolean; totalLikes?: number }) => {
+      const prev = queryClient.getQueryData<Post>(["post", postId]);
+      if (prev != null && (likeDto.liked !== undefined || likeDto.totalLikes !== undefined)) {
+        const merged: Post = {
+          ...prev,
+          ...(likeDto.liked !== undefined && { liked: likeDto.liked }),
+          ...(typeof likeDto.totalLikes === "number" && { likesCount: likeDto.totalLikes }),
+        };
+        queryClient.setQueryData<Post>(["post", postId], merged);
+        onUpdate?.(merged);
+      }
       queryClient.invalidateQueries({ queryKey: ["post", postId] });
       queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     },

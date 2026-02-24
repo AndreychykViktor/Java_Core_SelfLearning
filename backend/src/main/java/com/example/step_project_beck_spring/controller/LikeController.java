@@ -1,15 +1,13 @@
 package com.example.step_project_beck_spring.controller;
 
 import com.example.step_project_beck_spring.dto.LikeDto;
-import com.example.step_project_beck_spring.request.LikeRequest;
+import com.example.step_project_beck_spring.service.CurrentUserService;
 import com.example.step_project_beck_spring.service.LikeService;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
-import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 import java.util.UUID;
@@ -21,20 +19,14 @@ import java.util.UUID;
 public class LikeController {
 
     private final LikeService likeService;
+    private final CurrentUserService currentUserService;
 
-    /**
-     *  пeремикання лайку (toggle).
-     * Якщо користувач вже лайкнув пост то лайк видаляється.
-     * Якщо ще не лайкнув  лайк додається.
-     * Повертає DTO з інформацією про стан лайку та загальну кількість лайків.
-     */
-    @Operation(summary = "Перемкнути лайк", description = "Додає або видаляє лайк на пості")
+    @Operation(summary = "Перемкнути лайк", description = "Додає або видаляє лайк на пості (користувач з JWT)")
     @ApiResponse(responseCode = "200", description = "Лайк успішно перемкнуто")
     @PostMapping("/{postId}")
-    public ResponseEntity<LikeDto> toggleLike(
-            @PathVariable UUID postId,
-            @Valid @RequestBody LikeRequest request) {
-        return ResponseEntity.ok(likeService.toggleLike(postId, request.getUserId()));
+    public ResponseEntity<LikeDto> toggleLike(@PathVariable UUID postId) {
+        UUID userId = currentUserService.getCurrentUserId();
+        return ResponseEntity.ok(likeService.toggleLike(postId, userId));
     }
 
     /**

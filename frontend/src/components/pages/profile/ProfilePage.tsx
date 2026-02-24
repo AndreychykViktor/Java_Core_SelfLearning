@@ -21,8 +21,7 @@ function ProfilePage() {
 
   const { data: pageUser } = useUser(pageUserId);
   const profileUserId = pageUser?.id ?? (pageUserId?.toString().trim() ? pageUserId : undefined);
-  const isOwnProfile = currentUser != null && profileUserId != null && String(currentUser.id) === String(profileUserId);
-  const feedUserId = isOwnProfile ? profileUserId : "00000000-0000-0000-0000-000000000000";
+  const feedUserId = profileUserId ?? "00000000-0000-0000-0000-000000000000";
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useInfiniteFeed(activeTab, feedUserId);

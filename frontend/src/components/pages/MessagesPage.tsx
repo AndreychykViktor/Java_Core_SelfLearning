@@ -1,17 +1,31 @@
 import { useContext, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { HeaderContentContext } from "../../context/HeaderContentProvider.tsx";
-import { useChatThreads } from "../../hooks/queries/useChatThreads.ts";
+import { useChatThreads, useGetOrCreateThread } from "../../hooks/queries/useChatThreads.ts";
 import { useChatMessages } from "../../hooks/queries/useChatMessages.ts";
 import { useCurrentUser } from "../../hooks/auth/useCurrentUser.tsx";
+import { useQueryClient } from "@tanstack/react-query";
 import ProfilePic from "../user/ProfilePic.tsx";
 import LoadingIcon from "../common/icons/LoadingIcon.tsx";
 
 function MessagesPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const withUserId = searchParams.get("with") ?? undefined;
   const { setHeaderContent } = useContext(HeaderContentContext);
+  const queryClient = useQueryClient();
   const { data: currentUser } = useCurrentUser();
   const { data: threads = [], isLoading: threadsLoading, error: threadsError } = useChatThreads();
+  const { data: threadFromProfile } = useGetOrCreateThread(withUserId);
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
   const { data: messages = [], isLoading: messagesLoading } = useChatMessages(selectedThreadId);
+
+  useEffect(() => {
+    if (threadFromProfile?.id) {
+      setSelectedThreadId(threadFromProfile.id);
+      queryClient.invalidateQueries({ queryKey: ["chat", "threads"] });
+      setSearchParams({}, { replace: true });
+    }
+  }, [threadFromProfile?.id, queryClient, setSearchParams]);
 
   useEffect(() => {
     setHeaderContent("Messages");

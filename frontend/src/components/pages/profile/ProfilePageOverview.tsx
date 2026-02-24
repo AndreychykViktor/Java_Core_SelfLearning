@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import FollowersFollowing from "../../user/FollowersFollowing.tsx";
 import ProfilePic from "../../user/ProfilePic.tsx";
 import { FaRegCalendar } from "react-icons/fa6";
@@ -17,6 +18,7 @@ type ProfilePageOverviewProps = {
 };
 
 function ProfilePageOverview({ pageUser }: ProfilePageOverviewProps) {
+  const navigate = useNavigate();
   const { data: currentUser } = useCurrentUser();
   const [isOwnPage, setIsOwnPage] = useState(false);
   const { setModalType } = useModal();
@@ -37,7 +39,16 @@ function ProfilePageOverview({ pageUser }: ProfilePageOverviewProps) {
             <ProfilePic disableNavigation={true} userId={pageUser.id} />
           </div>
 
-          <div className="w-full h-12 flex justify-end items-center px-4">
+          <div className="w-full h-12 flex justify-end items-center gap-2 px-4">
+            {!isOwnPage && (
+              <button
+                type="button"
+                onClick={() => navigate(`/messages?with=${pageUser.id}`)}
+                className="px-4 py-2 rounded-2xl border border-twitterText text-twitterText hover:bg-twitterTextAlt/10"
+              >
+                Message
+              </button>
+            )}
             <div className="w-28 hover:cursor-pointer h-auto flex items-center justify-center align-middle rounded-2xl border border-twitterText text-twitterText">
               {isOwnPage ? (
                 <p className="font-bold" onClick={() => setModalType("editProfile")}>
