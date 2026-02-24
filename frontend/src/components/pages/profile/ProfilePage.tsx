@@ -12,6 +12,11 @@ import Tweet from "../../tweet/Tweet.tsx";
 
 const FAKE_USER_ID = "00000000-0000-0000-0000-000000000000";
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function isValidUuid(s: string | undefined): boolean {
+  return typeof s === "string" && UUID_REGEX.test(s.trim());
+}
+
 function ProfilePage() {
   const tabs: FeedType[] = ["Tweets", "Replies", "Liked", "Media"];
   const [activeTab, setActiveTab] = useState<FeedType>("Tweets");
@@ -24,14 +29,15 @@ function ProfilePage() {
   const { data: pageUser } = useUser(pageUserId === "me" ? undefined : pageUserId);
   const profileUserId =
     pageUserId === "me" ? currentUser?.id : (pageUser?.id ?? (pageUserId?.toString().trim() ? pageUserId : undefined));
-  const feedUserId = profileUserId ?? FAKE_USER_ID;
+  const feedUserId = profileUserId ?? (isValidUuid(pageUserId) ? pageUserId : undefined) ?? FAKE_USER_ID;
   const effectivePageUser = pageUserId === "me" ? currentUser ?? undefined : pageUser;
 
   const hasRealProfileUser = Boolean(
     pageUserId === "me" ? currentUser?.id : pageUser?.id
   );
+  const canLoadFeed = hasRealProfileUser || (pageUserId !== "me" && isValidUuid(pageUserId));
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading: feedLoading } =
-    useInfiniteFeed(activeTab, feedUserId, { enabled: hasRealProfileUser });
+    useInfiniteFeed(activeTab, feedUserId, { enabled: canLoadFeed });
   const userLoading = pageUserId === "me" ? currentUser === undefined : (pageUserId !== "" && pageUser === undefined);
   const isLoading = feedLoading || (!hasRealProfileUser && userLoading);
 

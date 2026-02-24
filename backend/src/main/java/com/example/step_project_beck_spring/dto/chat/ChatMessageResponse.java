@@ -12,39 +12,50 @@ public class ChatMessageResponse {
     private UUID threadId;
     private UUID senderId;
     private String senderUsername;
+    private String senderDisplayName;
+    private String senderAvatarUrl;
     private String content;
     private LocalDateTime createdAt;
     private String messageType;
-
 
     public ChatMessageResponse() {
     }
 
     public ChatMessageResponse(UUID id, UUID threadId, UUID senderId, String senderUsername,
+                              String senderDisplayName, String senderAvatarUrl,
                               String content, LocalDateTime createdAt, String messageType) {
         this.id = id;
         this.threadId = threadId;
         this.senderId = senderId;
         this.senderUsername = senderUsername;
+        this.senderDisplayName = senderDisplayName;
+        this.senderAvatarUrl = senderAvatarUrl;
         this.content = content;
         this.createdAt = createdAt;
         this.messageType = messageType;
     }
 
+    private static String displayNameFor(com.example.step_project_beck_spring.entities.User user) {
+        if (user == null) return null;
+        String first = user.getFirstName() != null ? user.getFirstName() : "";
+        String last = user.getLastName() != null ? user.getLastName() : "";
+        String name = (first + " " + last).trim();
+        return !name.isEmpty() ? name : user.getEmail();
+    }
+
     public static ChatMessageResponse from(ChatMessage message) {
-        ChatMessageResponse response = new ChatMessageResponse(
+        var sender = message.getSender();
+        return new ChatMessageResponse(
                 message.getId(),
                 message.getThread().getId(),
-                message.getSender().getId(),
-                message.getSender().getUsername(),
+                sender.getId(),
+                sender.getUsername(),
+                displayNameFor(sender),
+                sender.getAvatarUrl(),
                 message.getContent(),
                 message.getCreatedAt(),
                 message.getMessageType() != null ? message.getMessageType().name() : "TEXT"
         );
-
-
-
-        return response;
     }
 
 
@@ -78,6 +89,22 @@ public class ChatMessageResponse {
 
     public void setSenderUsername(String senderUsername) {
         this.senderUsername = senderUsername;
+    }
+
+    public String getSenderDisplayName() {
+        return senderDisplayName;
+    }
+
+    public void setSenderDisplayName(String senderDisplayName) {
+        this.senderDisplayName = senderDisplayName;
+    }
+
+    public String getSenderAvatarUrl() {
+        return senderAvatarUrl;
+    }
+
+    public void setSenderAvatarUrl(String senderAvatarUrl) {
+        this.senderAvatarUrl = senderAvatarUrl;
     }
 
     public String getContent() {

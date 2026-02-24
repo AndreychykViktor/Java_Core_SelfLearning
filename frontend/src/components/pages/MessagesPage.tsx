@@ -81,7 +81,7 @@ function MessagesPage() {
           <div className="w-full md:w-80 shrink-0 border-b md:border-b-0 md:border-r border-twitterBorder overflow-y-auto flex flex-col">
             {threadsToRender.map((thread) => {
               const o = thread.otherParticipant;
-              const name = o?.username ?? o?.email ?? "User";
+              const name = o?.displayName ?? o?.username ?? o?.email ?? "User";
               const isSelected = effectiveSelectedId === thread.id;
                 return (
                   <button
@@ -106,29 +106,48 @@ function MessagesPage() {
             <div className="flex-1 flex flex-col min-h-0 bg-[var(--background-main)]">
               {other && (
                 <div className="shrink-0 flex items-center gap-2 px-4 py-2 border-b border-twitterBorder">
-                  <div className="w-8 h-8">
+                  <div className="w-8 h-8 shrink-0">
                     <ProfilePic userId={other.id} disableNavigation />
                   </div>
-                  <p className="font-semibold text-[var(--color-main)]">{other.username || other.email || "User"}</p>
+                  <p className="font-semibold text-[var(--color-main)] truncate">
+                    {other.displayName || other.username || other.email || "User"}
+                  </p>
                 </div>
               )}
               <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
                 {messagesLoading ? (
                   <div className="flex justify-center py-4"><LoadingIcon /></div>
                 ) : (
-                  messages.map((msg) => (
-                    <div
-                      key={msg.id}
-                      className={`max-w-[85%] rounded-2xl px-4 py-2 ${
-                        String(msg.senderId) === String(currentUser?.id)
-                          ? "self-end bg-[var(--color-main)] text-white"
-                          : "self-start bg-twitterTextAlt/20 text-[var(--color-main)]"
-                      }`}
-                    >
-                      <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>
-                      <p className="text-xs opacity-80 mt-1">{new Date(msg.createdAt).toLocaleString()}</p>
-                    </div>
-                  ))
+                  messages.map((msg) => {
+                    const isOwn = String(msg.senderId) === String(currentUser?.id);
+                    return (
+                      <div
+                        key={msg.id}
+                        className={`max-w-[85%] flex gap-2 ${isOwn ? "self-end flex-row-reverse" : "self-start"}`}
+                      >
+                        {!isOwn && (
+                          <div className="w-8 h-8 shrink-0 mt-0.5">
+                            <ProfilePic userId={msg.senderId} disableNavigation />
+                          </div>
+                        )}
+                        <div
+                          className={`rounded-2xl px-4 py-2 ${
+                            isOwn
+                              ? "bg-[var(--color-main)] text-white"
+                              : "bg-twitterTextAlt/20 text-[var(--color-main)]"
+                          }`}
+                        >
+                          {!isOwn && (
+                            <p className="text-xs font-semibold opacity-90 mb-0.5">
+                              {msg.senderDisplayName || msg.senderUsername || "User"}
+                            </p>
+                          )}
+                          <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>
+                          <p className="text-xs opacity-80 mt-1">{new Date(msg.createdAt).toLocaleString()}</p>
+                        </div>
+                      </div>
+                    );
+                  })
                 )}
               </div>
               <form
@@ -190,7 +209,7 @@ function MessagesPage() {
       <div className="w-full md:w-80 shrink-0 border-b md:border-b-0 md:border-r border-twitterBorder overflow-y-auto flex flex-col">
         {displayThreads.map((thread) => {
           const other = thread.otherParticipant;
-          const name = other?.username ?? other?.email ?? "User";
+          const name = other?.displayName ?? other?.username ?? other?.email ?? "User";
           const isSelected = selectedThreadId === thread.id;
           return (
             <button
@@ -219,11 +238,11 @@ function MessagesPage() {
           <>
             {otherParticipant && (
               <div className="shrink-0 flex items-center gap-2 px-4 py-2 border-b border-twitterBorder">
-                <div className="w-8 h-8">
+                <div className="w-8 h-8 shrink-0">
                   <ProfilePic userId={otherParticipant.id} disableNavigation />
                 </div>
-                <p className="font-semibold text-[var(--color-main)]">
-                  {otherParticipant.username || otherParticipant.email || "User"}
+                <p className="font-semibold text-[var(--color-main)] truncate">
+                  {otherParticipant.displayName || otherParticipant.username || otherParticipant.email || "User"}
                 </p>
               </div>
             )}
@@ -233,21 +252,38 @@ function MessagesPage() {
                   <LoadingIcon />
                 </div>
               ) : (
-                messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`max-w-[85%] rounded-2xl px-4 py-2 ${
-                      String(msg.senderId) === String(currentUser?.id)
-                        ? "self-end bg-[var(--color-main)] text-white"
-                        : "self-start bg-twitterTextAlt/20 text-[var(--color-main)]"
-                    }`}
-                  >
-                    <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>
-                    <p className="text-xs opacity-80 mt-1">
-                      {new Date(msg.createdAt).toLocaleString()}
-                    </p>
-                  </div>
-                ))
+                messages.map((msg) => {
+                  const isOwn = String(msg.senderId) === String(currentUser?.id);
+                  return (
+                    <div
+                      key={msg.id}
+                      className={`max-w-[85%] flex gap-2 ${isOwn ? "self-end flex-row-reverse" : "self-start"}`}
+                    >
+                      {!isOwn && (
+                        <div className="w-8 h-8 shrink-0 mt-0.5">
+                          <ProfilePic userId={msg.senderId} disableNavigation />
+                        </div>
+                      )}
+                      <div
+                        className={`rounded-2xl px-4 py-2 ${
+                          isOwn
+                            ? "bg-[var(--color-main)] text-white"
+                            : "bg-twitterTextAlt/20 text-[var(--color-main)]"
+                        }`}
+                      >
+                        {!isOwn && (
+                          <p className="text-xs font-semibold opacity-90 mb-0.5">
+                            {msg.senderDisplayName || msg.senderUsername || "User"}
+                          </p>
+                        )}
+                        <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>
+                        <p className="text-xs opacity-80 mt-1">
+                          {new Date(msg.createdAt).toLocaleString()}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })
               )}
             </div>
             <form

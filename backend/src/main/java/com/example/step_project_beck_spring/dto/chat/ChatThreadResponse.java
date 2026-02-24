@@ -30,16 +30,25 @@ public class ChatThreadResponse {
         this.otherParticipant = otherParticipant;
     }
 
+    private static String displayNameFor(User user) {
+        if (user == null) return null;
+        String first = user.getFirstName() != null ? user.getFirstName() : "";
+        String last = user.getLastName() != null ? user.getLastName() : "";
+        String name = (first + " " + last).trim();
+        return !name.isEmpty() ? name : user.getEmail();
+    }
+
     public static ChatThreadResponse from(ChatThread thread, User currentUser, Long unreadCount) {
         List<ChatContactResponse> participants = thread.getParticipants().stream()
-                .map(user -> new ChatContactResponse(user.getId(), user.getUsername(), user.getEmail()))
+                .map(user -> new ChatContactResponse(user.getId(), user.getUsername(), user.getEmail(),
+                        displayNameFor(user), user.getAvatarUrl()))
                 .collect(Collectors.toList());
-
 
         ChatContactResponse otherParticipant = thread.getParticipants().stream()
                 .filter(user -> !user.getId().equals(currentUser.getId()))
                 .findFirst()
-                .map(user -> new ChatContactResponse(user.getId(), user.getUsername(), user.getEmail()))
+                .map(user -> new ChatContactResponse(user.getId(), user.getUsername(), user.getEmail(),
+                        displayNameFor(user), user.getAvatarUrl()))
                 .orElse(null);
 
         return new ChatThreadResponse(

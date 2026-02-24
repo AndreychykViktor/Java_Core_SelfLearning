@@ -5,6 +5,8 @@ export type ChatContact = {
   id: string;
   username: string;
   email?: string;
+  displayName?: string;
+  avatarUrl?: string;
 };
 
 export type ChatThread = {

@@ -6,6 +6,8 @@ export type ChatMessage = {
   threadId: string;
   senderId: string;
   senderUsername: string;
+  senderDisplayName?: string;
+  senderAvatarUrl?: string;
   content: string;
   createdAt: string;
   messageType: string;

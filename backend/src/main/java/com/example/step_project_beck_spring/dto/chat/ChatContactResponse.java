@@ -7,6 +7,8 @@ public class ChatContactResponse {
     private UUID id;
     private String username;
     private String email;
+    private String displayName;
+    private String avatarUrl;
 
     public ChatContactResponse() {
     }
@@ -15,12 +17,24 @@ public class ChatContactResponse {
         this.id = id;
         this.username = username;
         this.email = null;
+        this.displayName = null;
+        this.avatarUrl = null;
     }
 
     public ChatContactResponse(UUID id, String username, String email) {
         this.id = id;
         this.username = username;
         this.email = email;
+        this.displayName = null;
+        this.avatarUrl = null;
+    }
+
+    public ChatContactResponse(UUID id, String username, String email, String displayName, String avatarUrl) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.displayName = displayName;
+        this.avatarUrl = avatarUrl;
     }
 
 
@@ -46,6 +60,22 @@ public class ChatContactResponse {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public String getAvatarUrl() {
+        return avatarUrl;
+    }
+
+    public void setAvatarUrl(String avatarUrl) {
+        this.avatarUrl = avatarUrl;
     }
 }
 
