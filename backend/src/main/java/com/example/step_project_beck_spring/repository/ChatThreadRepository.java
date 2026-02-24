@@ -20,10 +20,14 @@ public interface ChatThreadRepository extends JpaRepository<ChatThread, UUID> {
     List<ChatThread> findAllByParticipant(@Param("user") User user);
 
     @Query("""
-            SELECT t FROM ChatThread t
-            JOIN t.participants p1
-            JOIN t.participants p2
-            WHERE p1 = :user1 AND p2 = :user2
+            SELECT DISTINCT t FROM ChatThread t
+            JOIN FETCH t.participants
+            WHERE t IN (
+                SELECT t2 FROM ChatThread t2
+                JOIN t2.participants p1
+                JOIN t2.participants p2
+                WHERE p1 = :user1 AND p2 = :user2
+            )
             """)
     Optional<ChatThread> findThreadBetween(@Param("user1") User user1, @Param("user2") User user2);
 }

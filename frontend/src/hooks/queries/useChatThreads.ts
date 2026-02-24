@@ -18,6 +18,56 @@ export type ChatThread = {
   otherParticipant: ChatContact | null;
 };
 
+/** Нормалізує контакт з API (camelCase або snake_case) і гарантує відображуване ім'я та аватар. */
+function normalizeContact(raw: Record<string, unknown> | null | undefined): ChatContact | null {
+  if (!raw || typeof raw !== "object") return null;
+  const id = String(raw.id ?? raw.userId ?? "").trim();
+  if (!id) return null;
+  const username =
+    (raw.username as string) ?? (raw.displayName as string) ?? (raw.email as string) ?? "";
+  const email = (raw.email as string) ?? "";
+  const displayName =
+    (raw.displayName as string) ?? (raw.display_name as string) ?? (username || email || "User");
+  const avatarUrl =
+    (raw.avatarUrl as string) ?? (raw.avatar_url as string) ?? undefined;
+  return {
+    id,
+    username: username || email || "User",
+    email: email || undefined,
+    displayName: displayName || "User",
+    avatarUrl: avatarUrl?.trim() || undefined,
+  };
+}
+
+/** Нормалізує тред з API: підтримка snake_case і гарантований otherParticipant з ім'ям/аватаром. */
+function normalizeThread(raw: Record<string, unknown>): ChatThread {
+  const id = String(raw.id ?? "").trim();
+  const other =
+    raw.otherParticipant ?? raw.other_participant;
+  const otherParticipant = normalizeContact(
+    typeof other === "object" && other !== null ? (other as Record<string, unknown>) : null
+  );
+  const participantsRaw = raw.participants;
+  const participants: ChatContact[] = Array.isArray(participantsRaw)
+    ? participantsRaw
+        .map((p: unknown) =>
+          normalizeContact(typeof p === "object" && p !== null ? (p as Record<string, unknown>) : null)
+        )
+        .filter((c): c is ChatContact => c !== null)
+    : otherParticipant
+      ? [otherParticipant]
+      : [];
+  const unreadCount = Number(raw.unreadCount ?? raw.unread_count ?? 0);
+  return {
+    id: id || crypto.randomUUID(),
+    participants,
+    createdAt: String(raw.createdAt ?? raw.created_at ?? ""),
+    updatedAt: String(raw.updatedAt ?? raw.updated_at ?? ""),
+    unreadCount: Number.isNaN(unreadCount) ? 0 : Math.max(0, unreadCount),
+    otherParticipant,
+  };
+}
+
 async function fetchWithAuth(url: string) {
   const token = typeof window !== "undefined" ? localStorage.getItem("jwt") : null;
   if (!token) throw new Error("Not authenticated");
@@ -33,7 +83,8 @@ export function useChatThreads() {
       const res = await fetchWithAuth(`${API_URL}/api/chat/threads`);
       if (!res.ok) throw new Error("Failed to load conversations");
       const data = await res.json();
-      return Array.isArray(data) ? data : [];
+      const list = Array.isArray(data) ? data : [];
+      return list.map((item: Record<string, unknown>) => normalizeThread(item));
     },
     staleTime: 1000 * 60,
   });
@@ -58,7 +109,7 @@ export function useGetOrCreateThread(otherUserId: string | null | undefined) {
         throw new Error(msg);
       }
       const data = await res.json();
-      return data as ChatThread;
+      return normalizeThread(typeof data === "object" && data !== null ? data : {});
     },
     enabled: !!otherUserId,
     staleTime: 1000 * 60,
