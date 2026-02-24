@@ -6,8 +6,11 @@ import Feed from "../../feed/Feed.tsx";
 import { HeaderContentContext } from "../../../context/HeaderContentProvider.tsx";
 import { useUser } from "../../../hooks/queries/useUser.tsx";
 import { useInfiniteFeed } from "../../../hooks/queries/useInfiniteFeed.tsx";
+import { useCurrentUser } from "../../../hooks/auth/useCurrentUser.tsx";
 import type { FeedType } from "../../../types/FeedType.ts";
 import Tweet from "../../tweet/Tweet.tsx";
+
+const FAKE_USER_ID = "00000000-0000-0000-0000-000000000000";
 
 function ProfilePage() {
   const tabs: FeedType[] = ["Tweets", "Replies", "Liked", "Media"];
@@ -16,10 +19,14 @@ function ProfilePage() {
   const { ID } = useParams();
   const pageUserId = ID ?? "";
   const { setHeaderContent } = useContext(HeaderContentContext);
+  const { data: currentUser } = useCurrentUser();
 
   const { data: pageUser } = useUser(pageUserId);
   const profileUserId = pageUser?.id ?? (pageUserId?.toString().trim() ? pageUserId : undefined);
-  const feedUserId = profileUserId ?? "00000000-0000-0000-0000-000000000000";
+  const isOwnProfile = Boolean(
+    currentUser != null && profileUserId != null && String(currentUser.id) === String(profileUserId)
+  );
+  const feedUserId = isOwnProfile ? (profileUserId ?? FAKE_USER_ID) : FAKE_USER_ID;
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useInfiniteFeed(activeTab, feedUserId);

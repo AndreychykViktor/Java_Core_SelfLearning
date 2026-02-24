@@ -3,12 +3,15 @@ import type { Post } from "../../types/Post.ts";
 import { API_URL } from "../../constants/env.ts";
 import { updateFirstPageFeed } from "./mutationHelpers/updateFirstPageFeed.tsx";
 
+const postCacheKey = (postId: number | string) => ["post", String(postId)] as const;
+
 export const useLikePost = (
   postId: number | string,
   currentUserId: (number | string) | undefined,
   { onUpdate }: { onUpdate?: (updatedPost: Post) => void } = {}
 ) => {
   const queryClient = useQueryClient();
+  const key = postCacheKey(postId);
 
   return useMutation<
     { liked: boolean; totalLikes: number },
@@ -19,7 +22,7 @@ export const useLikePost = (
     mutationFn: async (_vars) => {
       const token = localStorage.getItem("jwt");
       if (!token) throw new Error("Not authenticated");
-      const res = await fetch(`${API_URL}/api/likes/${postId}`, {
+      const res = await fetch(`${API_URL}/api/likes/${String(postId)}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -27,14 +30,17 @@ export const useLikePost = (
         },
         body: "{}",
       });
-      if (!res.ok) throw new Error("Like toggle failed");
+      if (!res.ok) {
+        const text = await res.text();
+        throw new Error(text || "Like toggle failed");
+      }
       return await res.json();
     },
 
     onMutate: async ({ isLiked }) => {
-      await queryClient.cancelQueries({ queryKey: ["post", postId] });
+      await queryClient.cancelQueries({ queryKey: key });
 
-      const previous = queryClient.getQueryData<Post>(["post", postId]);
+      const previous = queryClient.getQueryData<Post>(key);
       if (!previous) return { previous: null };
 
       const optimisticPost: Post = {
@@ -43,7 +49,7 @@ export const useLikePost = (
         likesCount: Math.max(0, (previous.likesCount ?? previous.likedBy?.length ?? 0) + (isLiked ? -1 : 1)),
       };
 
-      queryClient.setQueryData(["post", postId], optimisticPost);
+      queryClient.setQueryData(key, optimisticPost);
 
       if (currentUserId) {
         updateFirstPageFeed({
@@ -60,23 +66,24 @@ export const useLikePost = (
 
     onError: (_err, _vars, context) => {
       if (context?.previous) {
-        queryClient.setQueryData(["post", postId], context.previous);
+        queryClient.setQueryData(key, context.previous);
       }
     },
 
     onSuccess: (likeDto: { liked?: boolean; totalLikes?: number }) => {
-      const prev = queryClient.getQueryData<Post>(["post", postId]);
+      const prev = queryClient.getQueryData<Post>(key);
       if (prev != null && (likeDto.liked !== undefined || likeDto.totalLikes !== undefined)) {
         const merged: Post = {
           ...prev,
           ...(likeDto.liked !== undefined && { liked: likeDto.liked }),
           ...(typeof likeDto.totalLikes === "number" && { likesCount: likeDto.totalLikes }),
         };
-        queryClient.setQueryData<Post>(["post", postId], merged);
+        queryClient.setQueryData(key, merged);
         onUpdate?.(merged);
       }
-      queryClient.invalidateQueries({ queryKey: ["post", postId] });
+      queryClient.invalidateQueries({ queryKey: key });
       queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      queryClient.invalidateQueries({ queryKey: ["feed"], refetchType: "active" });
     },
   });
 };
