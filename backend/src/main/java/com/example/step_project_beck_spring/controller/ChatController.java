@@ -1,5 +1,6 @@
 package com.example.step_project_beck_spring.controller;
 
+import com.example.step_project_beck_spring.dto.chat.ChatMessageRequest;
 import com.example.step_project_beck_spring.dto.chat.ChatMessageResponse;
 import com.example.step_project_beck_spring.dto.chat.ChatThreadResponse;
 import com.example.step_project_beck_spring.entities.User;
@@ -71,6 +72,29 @@ public class ChatController {
         User currentUser = currentUserService.getCurrentUser();
         List<ChatMessageResponse> messages = chatService.getMessagesForThread(threadId, currentUser);
         return ResponseEntity.ok(messages);
+    }
+
+    @Operation(summary = "Надіслати повідомлення в тред", description = "Додає нове повідомлення в чат-тред (REST, без WebSocket)")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Повідомлення надіслано"),
+            @ApiResponse(responseCode = "400", description = "Порожній контент"),
+            @ApiResponse(responseCode = "404", description = "Тред не знайдено")
+    })
+    @PostMapping("/thread/{threadId}/messages")
+    public ResponseEntity<ChatMessageResponse> sendMessage(
+            @PathVariable UUID threadId,
+            @RequestBody java.util.Map<String, String> body) {
+        String content = body != null ? body.get("content") : null;
+        if (content == null || content.isBlank()) {
+            return ResponseEntity.badRequest().build();
+        }
+        User currentUser = currentUserService.getCurrentUser();
+        ChatMessageRequest request = new ChatMessageRequest();
+        request.setThreadId(threadId);
+        request.setContent(content.trim());
+        request.setSenderUserId(currentUser.getId());
+        ChatMessageResponse response = chatService.sendMessage(request);
+        return ResponseEntity.ok(response);
     }
 
 

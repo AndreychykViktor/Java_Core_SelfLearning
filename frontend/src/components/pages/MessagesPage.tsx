@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { HeaderContentContext } from "../../context/HeaderContentProvider.tsx";
 import { useChatThreads, useGetOrCreateThread } from "../../hooks/queries/useChatThreads.ts";
 import { useChatMessages } from "../../hooks/queries/useChatMessages.ts";
+import { useSendChatMessage } from "../../hooks/mutations/useSendChatMessage.ts";
 import { useCurrentUser } from "../../hooks/auth/useCurrentUser.tsx";
 import { useQueryClient } from "@tanstack/react-query";
 import ProfilePic from "../user/ProfilePic.tsx";
@@ -17,7 +18,9 @@ function MessagesPage() {
   const { data: threads = [], isLoading: threadsLoading, error: threadsError } = useChatThreads();
   const { data: threadFromProfile } = useGetOrCreateThread(withUserId);
   const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
+  const [messageInput, setMessageInput] = useState("");
   const { data: messages = [], isLoading: messagesLoading } = useChatMessages(selectedThreadId);
+  const sendMessage = useSendChatMessage(selectedThreadId);
 
   useEffect(() => {
     if (threadFromProfile?.id) {
@@ -120,7 +123,7 @@ function MessagesPage() {
                   <div
                     key={msg.id}
                     className={`max-w-[85%] rounded-2xl px-4 py-2 ${
-                      msg.senderId === currentUser.id
+                      String(msg.senderId) === String(currentUser?.id)
                         ? "self-end bg-[var(--color-main)] text-white"
                         : "self-start bg-twitterTextAlt/20 text-[var(--color-main)]"
                     }`}
@@ -133,9 +136,33 @@ function MessagesPage() {
                 ))
               )}
             </div>
-            <div className="shrink-0 p-3 border-t border-twitterBorder text-twitterTextAlt text-sm">
-              Sending messages is available via WebSocket. Open a thread to read messages.
-            </div>
+            <form
+              className="shrink-0 p-3 border-t border-twitterBorder flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                const text = messageInput.trim();
+                if (!text || sendMessage.isPending) return;
+                sendMessage.mutate(text, {
+                  onSuccess: () => setMessageInput(""),
+                });
+              }}
+            >
+              <input
+                type="text"
+                value={messageInput}
+                onChange={(e) => setMessageInput(e.target.value)}
+                placeholder="Message..."
+                className="flex-1 min-w-0 px-4 py-2 rounded-full bg-twitterTextAlt/10 text-[var(--color-main)] placeholder:text-twitterTextAlt border border-twitterBorder focus:outline-none focus:ring-2 focus:ring-[var(--color-main)]/50"
+                disabled={sendMessage.isPending}
+              />
+              <button
+                type="submit"
+                disabled={!messageInput.trim() || sendMessage.isPending}
+                className="px-4 py-2 rounded-full bg-[var(--color-main)] text-white font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {sendMessage.isPending ? "..." : "Send"}
+              </button>
+            </form>
           </>
         ) : (
           <div className="flex-1 flex items-center justify-center text-twitterTextAlt p-4">
