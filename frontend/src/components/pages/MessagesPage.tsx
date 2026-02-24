@@ -84,6 +84,7 @@ function MessagesPage() {
               <ChatThreadRow
                 key={thread.id}
                 thread={thread}
+                currentUserId={currentUser?.id}
                 isSelected={effectiveSelectedId === thread.id}
                 onSelect={() => setSelectedThreadId(thread.id)}
               />
@@ -197,6 +198,7 @@ function MessagesPage() {
           <ChatThreadRow
             key={thread.id}
             thread={thread}
+            currentUserId={currentUser?.id}
             isSelected={selectedThreadId === thread.id}
             onSelect={() => setSelectedThreadId(thread.id)}
           />

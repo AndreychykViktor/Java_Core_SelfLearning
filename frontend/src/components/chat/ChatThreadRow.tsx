@@ -1,19 +1,28 @@
 import ProfilePic from "../user/ProfilePic.tsx";
 import { useUser } from "../../hooks/queries/useUser.tsx";
-import type { ChatThread } from "../../hooks/queries/useChatThreads.ts";
+import type { ChatThread, ChatContact } from "../../hooks/queries/useChatThreads.ts";
 
 type ChatThreadRowProps = {
   thread: ChatThread;
+  currentUserId: string | number | undefined;
   isSelected: boolean;
   onSelect: () => void;
 };
 
+/** У треді повертає того, з ким переписується залогінений юзер (не себе). */
+function getOtherParticipant(thread: ChatThread, currentUserId: string | number | undefined): ChatContact | null {
+  const idStr = currentUserId != null ? String(currentUserId) : "";
+  const notMe = (c: ChatContact) => c.id !== idStr && String(c.id) !== idStr;
+  if (thread.otherParticipant && notMe(thread.otherParticipant)) return thread.otherParticipant;
+  const fromList = thread.participants?.find(notMe) ?? null;
+  return fromList ?? thread.otherParticipant ?? null;
+}
+
 /**
- * Рядок у списку чатів: аватар і нік/ім'я.
- * Якщо з чат-API не прийшли displayName/avatarUrl — підвантажуємо профіль через useUser.
+ * Рядок у списку чатів: фотка і нік того, з ким переписується залогінений юзер.
  */
-export default function ChatThreadRow({ thread, isSelected, onSelect }: ChatThreadRowProps) {
-  const o = thread.otherParticipant;
+export default function ChatThreadRow({ thread, currentUserId, isSelected, onSelect }: ChatThreadRowProps) {
+  const o = getOtherParticipant(thread, currentUserId);
   const { data: profile } = useUser(o?.id);
 
   const displayName =
