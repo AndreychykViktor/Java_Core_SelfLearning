@@ -9,13 +9,21 @@ type ChatThreadRowProps = {
   onSelect: () => void;
 };
 
-/** У треді повертає того, з ким переписується залогінений юзер (не себе). */
+/** Нормалізоване порівняння id (UUID може приходити як string з різним форматом). */
+function sameId(a: string | number | undefined, b: string | number | undefined): boolean {
+  if (a == null || b == null) return false;
+  return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+}
+
+/** У треді повертає того, з ким переписується залогінений юзер — ніколи не повертає поточного юзера. */
 function getOtherParticipant(thread: ChatThread, currentUserId: string | number | undefined): ChatContact | null {
-  const idStr = currentUserId != null ? String(currentUserId) : "";
-  const notMe = (c: ChatContact) => c.id !== idStr && String(c.id) !== idStr;
-  if (thread.otherParticipant && notMe(thread.otherParticipant)) return thread.otherParticipant;
-  const fromList = thread.participants?.find(notMe) ?? null;
-  return fromList ?? thread.otherParticipant ?? null;
+  const notMe = (c: ChatContact) => !sameId(c.id, currentUserId);
+  const candidates: ChatContact[] = [
+    thread.otherParticipant,
+    ...(thread.participants ?? []),
+  ].filter((c): c is ChatContact => c != null);
+  const other = candidates.find(notMe) ?? null;
+  return other;
 }
 
 /**
