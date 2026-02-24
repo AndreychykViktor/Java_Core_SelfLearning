@@ -27,7 +27,7 @@ function ProfilePage() {
     const seen = new Set<string>();
     return (
       data?.pages.flatMap((page) =>
-        page.posts.filter((id) => {
+        (page.posts ?? []).filter((id) => {
           if (seen.has(id)) return false;
           seen.add(id);
           return true;
@@ -42,7 +42,7 @@ function ProfilePage() {
         <div className="flex flex-col gap-0.5 justify-center w-full">
           <p>{pageUser.displayName}</p>
           <div className="flex items-center gap-1 text-sm text-twitterTextAlt">
-            <p>{pageUser.posts.length}</p>
+            <p>{(pageUser.posts ?? []).length}</p>
             <p>Posts</p>
           </div>
         </div>

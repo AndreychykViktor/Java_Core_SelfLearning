@@ -24,13 +24,15 @@ export function updateFirstPageFeed({
 
   const newPages = [...previousFeed.pages];
   const firstPage = newPages[0];
+  if (!firstPage) return;
 
   const idStr = String(postId);
+  const prevPosts = firstPage.posts ?? [];
   const updatedFirstPage: FeedPage = {
     ...firstPage,
     posts: isRemoving
-      ? firstPage.posts.filter((id) => id !== idStr)
-      : [idStr, ...firstPage.posts],
+      ? prevPosts.filter((id) => id !== idStr)
+      : [idStr, ...prevPosts],
   };
 
   newPages[0] = updatedFirstPage;

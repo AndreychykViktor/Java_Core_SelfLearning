@@ -15,7 +15,7 @@ function BookmarkPage() {
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage } =
     useInfiniteFeed("Bookmarks", currentUser?.id);
 
-  const postIds = data?.pages.flatMap((page) => page.posts) ?? [];
+  const postIds = data?.pages.flatMap((page) => page.posts ?? []) ?? [];
 
   return (
     <div className="h-full w-full overflow-hidden">

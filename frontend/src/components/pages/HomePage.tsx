@@ -20,7 +20,7 @@ function HomePage() {
     const seen = new Set<string>();
     return (
       data?.pages.flatMap((page) =>
-        page.posts.filter((id) => {
+        (page.posts ?? []).filter((id) => {
           if (seen.has(id)) return false;
           seen.add(id);
           return true;
