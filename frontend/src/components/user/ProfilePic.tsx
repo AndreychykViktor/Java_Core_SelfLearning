@@ -46,6 +46,10 @@ function ProfilePic({
     );
   }
 
+  const avatarUrl =
+    user?.profilePictureUrl?.trim() ||
+    `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(String(userId ?? user?.id ?? "default"))}`;
+
   return (
     <>
       {user ? (
@@ -54,10 +58,11 @@ function ProfilePic({
           className={`h-full w-full rounded-full object-cover ${
             isTweetPage ? "hover:cursor-pointer" : ""
           } ${disableNavigation ? "" : "hover:opacity-75"}`}
-          src={user.profilePictureUrl}
+          src={avatarUrl}
+          alt=""
         />
       ) : (
-        <div className="w-full h-full rounded-full bg-gray-600 animate-pulse"></div>
+        <div className="w-full h-full rounded-full bg-gray-600 animate-pulse" />
       )}
     </>
   );

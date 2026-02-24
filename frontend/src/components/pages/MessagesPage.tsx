@@ -1,18 +1,133 @@
-import { useContext, useEffect } from "react";
+import { useContext, useEffect, useState } from "react";
 import { HeaderContentContext } from "../../context/HeaderContentProvider.tsx";
+import { useChatThreads } from "../../hooks/queries/useChatThreads.ts";
+import { useChatMessages } from "../../hooks/queries/useChatMessages.ts";
+import { useCurrentUser } from "../../hooks/auth/useCurrentUser.tsx";
+import ProfilePic from "../user/ProfilePic.tsx";
+import LoadingIcon from "../common/icons/LoadingIcon.tsx";
 
 function MessagesPage() {
   const { setHeaderContent } = useContext(HeaderContentContext);
+  const { data: currentUser } = useCurrentUser();
+  const { data: threads = [], isLoading: threadsLoading, error: threadsError } = useChatThreads();
+  const [selectedThreadId, setSelectedThreadId] = useState<string | null>(null);
+  const { data: messages = [], isLoading: messagesLoading } = useChatMessages(selectedThreadId);
 
   useEffect(() => {
     setHeaderContent("Messages");
   }, [setHeaderContent]);
 
+  const selectedThread = threads.find((t) => t.id === selectedThreadId);
+  const otherParticipant = selectedThread?.otherParticipant;
+
+  if (!currentUser) {
+    return (
+      <div className="flex flex-col h-full w-full flex-grow xl:border-x border-twitterBorder overflow-y-auto">
+        <div className="flex flex-col items-center justify-center flex-grow text-twitterTextAlt p-4">
+          <p className="text-lg">Messages</p>
+          <p className="text-sm mt-2">Log in to see your conversations.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (threadsLoading) {
+    return (
+      <div className="flex flex-col h-full w-full flex-grow xl:border-x border-twitterBorder overflow-y-auto">
+        <div className="flex items-center justify-center flex-grow">
+          <LoadingIcon />
+        </div>
+      </div>
+    );
+  }
+
+  if (threadsError || !threads.length) {
+    return (
+      <div className="flex flex-col h-full w-full flex-grow xl:border-x border-twitterBorder overflow-y-auto">
+        <div className="flex flex-col items-center justify-center flex-grow text-twitterTextAlt p-4">
+          <p className="text-lg">Messages</p>
+          <p className="text-sm mt-2">
+            {threadsError ? "Could not load conversations." : "No conversations yet. Start a chat from someone's profile."}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="flex flex-col h-full w-full flex-grow xl:border-x border-twitterBorder overflow-y-auto">
-      <div className="flex flex-col items-center justify-center flex-grow text-twitterTextAlt p-4">
-        <p className="text-lg">Messages</p>
-        <p className="text-sm mt-2">Choose a conversation or start a new one.</p>
+    <div className="flex h-full w-full flex-grow xl:border-x border-twitterBorder overflow-hidden flex-col md:flex-row">
+      <div className="w-full md:w-80 shrink-0 border-b md:border-b-0 md:border-r border-twitterBorder overflow-y-auto flex flex-col">
+        {threads.map((thread) => {
+          const other = thread.otherParticipant;
+          const name = other?.username ?? other?.email ?? "User";
+          const isSelected = selectedThreadId === thread.id;
+          return (
+            <button
+              key={thread.id}
+              type="button"
+              onClick={() => setSelectedThreadId(thread.id)}
+              className={`w-full flex items-center gap-3 p-3 text-left hover:bg-twitterTextAlt/10 transition ${
+                isSelected ? "bg-twitterTextAlt/20" : ""
+              }`}
+            >
+              <div className="w-12 h-12 shrink-0">
+                <ProfilePic userId={other?.id} disableNavigation />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-[var(--color-main)] truncate">{name}</p>
+                {thread.unreadCount > 0 && (
+                  <p className="text-sm text-twitterTextAlt">{thread.unreadCount} new</p>
+                )}
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      <div className="flex-1 flex flex-col min-h-0 bg-[var(--background-main)]">
+        {selectedThreadId ? (
+          <>
+            {otherParticipant && (
+              <div className="shrink-0 flex items-center gap-2 px-4 py-2 border-b border-twitterBorder">
+                <div className="w-8 h-8">
+                  <ProfilePic userId={otherParticipant.id} disableNavigation />
+                </div>
+                <p className="font-semibold text-[var(--color-main)]">
+                  {otherParticipant.username || otherParticipant.email || "User"}
+                </p>
+              </div>
+            )}
+            <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-3">
+              {messagesLoading ? (
+                <div className="flex justify-center py-4">
+                  <LoadingIcon />
+                </div>
+              ) : (
+                messages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`max-w-[85%] rounded-2xl px-4 py-2 ${
+                      msg.senderId === currentUser.id
+                        ? "self-end bg-[var(--color-main)] text-white"
+                        : "self-start bg-twitterTextAlt/20 text-[var(--color-main)]"
+                    }`}
+                  >
+                    <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>
+                    <p className="text-xs opacity-80 mt-1">
+                      {new Date(msg.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="shrink-0 p-3 border-t border-twitterBorder text-twitterTextAlt text-sm">
+              Sending messages is available via WebSocket. Open a thread to read messages.
+            </div>
+          </>
+        ) : (
+          <div className="flex-1 flex items-center justify-center text-twitterTextAlt p-4">
+            <p>Choose a conversation</p>
+          </div>
+        )}
       </div>
     </div>
   );
