@@ -44,7 +44,7 @@ function normalizeThread(raw: Record<string, unknown>): ChatThread {
   const id = String(raw.id ?? "").trim();
   const other =
     raw.otherParticipant ?? raw.other_participant;
-  const otherParticipant = normalizeContact(
+  let otherParticipant = normalizeContact(
     typeof other === "object" && other !== null ? (other as Record<string, unknown>) : null
   );
   const participantsRaw = raw.participants;
@@ -57,6 +57,9 @@ function normalizeThread(raw: Record<string, unknown>): ChatThread {
     : otherParticipant
       ? [otherParticipant]
       : [];
+  if (!otherParticipant && participants.length > 0) {
+    otherParticipant = participants[0];
+  }
   const unreadCount = Number(raw.unreadCount ?? raw.unread_count ?? 0);
   return {
     id: id || crypto.randomUUID(),

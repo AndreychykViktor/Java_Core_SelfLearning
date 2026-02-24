@@ -42,17 +42,33 @@ public class ChatThreadResponse {
     }
 
     public static ChatThreadResponse from(ChatThread thread, User currentUser, Long unreadCount) {
+        return from(thread, currentUser, unreadCount, null);
+    }
+
+    /** Явно переданий otherUser з БД гарантує заповнені поля (ім'я, аватар). */
+    public static ChatThreadResponse from(ChatThread thread, User currentUser, Long unreadCount, User otherUserFromDb) {
         List<ChatContactResponse> participants = thread.getParticipants().stream()
                 .map(user -> new ChatContactResponse(user.getId(), user.getUsername(), user.getEmail(),
                         displayNameFor(user), user.getAvatarUrl()))
                 .collect(Collectors.toList());
 
-        ChatContactResponse otherParticipant = thread.getParticipants().stream()
-                .filter(user -> !user.getId().equals(currentUser.getId()))
-                .findFirst()
-                .map(user -> new ChatContactResponse(user.getId(), user.getUsername(), user.getEmail(),
-                        displayNameFor(user), user.getAvatarUrl()))
-                .orElse(null);
+        ChatContactResponse otherParticipant;
+        if (otherUserFromDb != null) {
+            otherParticipant = new ChatContactResponse(
+                    otherUserFromDb.getId(),
+                    otherUserFromDb.getUsername(),
+                    otherUserFromDb.getEmail(),
+                    displayNameFor(otherUserFromDb),
+                    otherUserFromDb.getAvatarUrl()
+            );
+        } else {
+            otherParticipant = thread.getParticipants().stream()
+                    .filter(user -> !user.getId().equals(currentUser.getId()))
+                    .findFirst()
+                    .map(user -> new ChatContactResponse(user.getId(), user.getUsername(), user.getEmail(),
+                            displayNameFor(user), user.getAvatarUrl()))
+                    .orElse(null);
+        }
 
         return new ChatThreadResponse(
                 thread.getId(),

@@ -25,6 +25,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.Optional;
 
 @Service
 public class ChatServiceImpl implements ChatService {
@@ -53,7 +54,8 @@ public class ChatServiceImpl implements ChatService {
         ChatThread thread = threadRepository.findThreadBetween(currentUser, otherUser)
                 .orElseGet(() -> createThread(currentUser, otherUser));
         Long unreadCount = readStatusRepository.countUnreadMessages(thread, currentUser);
-        return ChatThreadResponse.from(thread, currentUser, unreadCount);
+        User otherLoaded = userRepository.findById(otherUser.getId()).orElse(otherUser);
+        return ChatThreadResponse.from(thread, currentUser, unreadCount, otherLoaded);
     }
 
     @Override
@@ -66,7 +68,13 @@ public class ChatServiceImpl implements ChatService {
                         .reversed())
                 .map(thread -> {
                     Long unreadCount = readStatusRepository.countUnreadMessages(thread, user);
-                    return ChatThreadResponse.from(thread, user, unreadCount);
+                    // Явно завантажуємо «іншого» учасника з БД, щоб гарантовано мати firstName, lastName, avatarUrl
+                    Optional<UUID> otherId = thread.getParticipants().stream()
+                            .filter(p -> !p.getId().equals(user.getId()))
+                            .findFirst()
+                            .map(User::getId);
+                    User otherLoaded = otherId.flatMap(userRepository::findById).orElse(null);
+                    return ChatThreadResponse.from(thread, user, unreadCount, otherLoaded);
                 })
                 .collect(Collectors.toList());
     }
