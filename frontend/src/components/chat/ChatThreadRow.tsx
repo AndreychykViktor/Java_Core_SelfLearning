@@ -17,14 +17,15 @@ type ChatThreadRowProps = {
  */
 export default function ChatThreadRow({ thread, currentUserId, isSelected, onSelect }: ChatThreadRowProps) {
   const o = getOtherParticipantFromThread(thread, currentUserId);
-  const { data: profile } = useUser(o?.id);
+  const otherId = o?.id != null && String(o.id).trim() && String(o.id) !== "[object Object]" ? String(o.id).trim() : undefined;
+  const { data: profile } = useUser(otherId);
 
   const displayName =
+    (profile?.displayName?.trim() && profile.displayName) ??
+    (profile?.username?.trim() && profile.username) ??
     (o?.displayName?.trim() && o.displayName) ??
     (o?.username?.trim() && o.username) ??
     (o?.email?.trim() && o.email) ??
-    (profile?.displayName?.trim() && profile.displayName) ??
-    (profile?.username?.trim() && profile.username) ??
     "User";
 
   const avatarUrl =
@@ -36,9 +37,9 @@ export default function ChatThreadRow({ thread, currentUserId, isSelected, onSel
       onClick={onSelect}
       className={`w-full flex items-center gap-3 p-3 text-left hover:bg-twitterTextAlt/10 transition ${isSelected ? "bg-twitterTextAlt/20" : ""}`}
     >
-      <div className="w-12 h-12 shrink-0">
+      <div className="w-12 h-12 shrink-0 rounded-full overflow-hidden bg-twitterTextAlt/20">
         <ProfilePic
-          userId={o?.id}
+          userId={otherId}
           avatarUrl={avatarUrl}
           displayName={displayName}
           disableNavigation

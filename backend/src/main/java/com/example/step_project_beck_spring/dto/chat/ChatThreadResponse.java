@@ -53,7 +53,7 @@ public class ChatThreadResponse {
                 .collect(Collectors.toList());
 
         ChatContactResponse otherParticipant;
-        if (otherUserFromDb != null) {
+        if (otherUserFromDb != null && !otherUserFromDb.getId().equals(currentUser.getId())) {
             otherParticipant = new ChatContactResponse(
                     otherUserFromDb.getId(),
                     otherUserFromDb.getUsername(),

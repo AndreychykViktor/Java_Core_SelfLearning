@@ -44,10 +44,25 @@ export function getOtherParticipantFromThread(
   return candidates.find(notMe) ?? null;
 }
 
+/** Витягує string id з відповіді API (UUID може бути string або об'єкт). */
+function parseId(raw: Record<string, unknown> | null | undefined): string {
+  if (!raw || typeof raw !== "object") return "";
+  const v = raw.id ?? raw.userId;
+  if (v == null) return "";
+  if (typeof v === "string") return v.trim();
+  if (typeof v === "number") return String(v);
+  if (typeof v === "object" && v !== null && "toString" in v) {
+    const s = (v as { toString?: () => string }).toString?.();
+    return typeof s === "string" && s !== "[object Object]" ? s.trim() : "";
+  }
+  const s = String(v);
+  return s === "[object Object]" ? "" : s.trim();
+}
+
 /** Нормалізує контакт з API (camelCase або snake_case) і гарантує відображуване ім'я та аватар. */
 function normalizeContact(raw: Record<string, unknown> | null | undefined): ChatContact | null {
   if (!raw || typeof raw !== "object") return null;
-  const id = String(raw.id ?? raw.userId ?? "").trim();
+  const id = parseId(raw);
   if (!id) return null;
   const username =
     (raw.username as string) ?? (raw.displayName as string) ?? (raw.email as string) ?? "";
