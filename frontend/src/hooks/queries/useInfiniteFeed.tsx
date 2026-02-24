@@ -48,7 +48,9 @@ export const useInfiniteFeed = (
       console.log("INFINITE PAGE RES: ", response);
       return response;
     },
-    initialPageParam: type === "For You" ? 0 : Date.now() + 60_000,
+    // Використовуємо cursor як індекс сторінки (0, 10, 20, ...),
+    // тому стартове значення завжди 0, щоб уникнути переповнення int на бекенді.
+    initialPageParam: 0,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     staleTime: 1000 * 60,
     enabled: options?.enabled !== false,
