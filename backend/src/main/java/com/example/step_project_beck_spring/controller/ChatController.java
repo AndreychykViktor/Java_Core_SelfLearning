@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 
@@ -47,9 +48,13 @@ public class ChatController {
     @ApiResponse(responseCode = "200", description = "Список тредів успішно отримано")
     @GetMapping("/threads")
     public ResponseEntity<List<ChatThreadResponse>> getThreads() {
-        User currentUser = currentUserService.getCurrentUser();
-        List<ChatThreadResponse> threads = chatService.getThreadsForUser(currentUser);
-        return ResponseEntity.ok(threads);
+        try {
+            User currentUser = currentUserService.getCurrentUser();
+            List<ChatThreadResponse> threads = chatService.getThreadsForUser(currentUser);
+            return ResponseEntity.ok(threads);
+        } catch (Exception e) {
+            return ResponseEntity.ok(Collections.emptyList());
+        }
     }
 
     @Operation(summary = "Отримати повідомлення треду", description = "Повертає останні 20 повідомлень з треду та відмічає їх як прочитані")

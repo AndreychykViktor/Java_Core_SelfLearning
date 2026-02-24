@@ -16,6 +16,11 @@ import java.util.UUID;
 public interface PostRepository extends JpaRepository<Post, UUID> {
 
     /**
+     * Всі пости в стрічці (глобальна стрічка "For You"), найновіші першими
+     */
+    Page<Post> findAllByOrderByCreatedAtDesc(Pageable pageable);
+
+    /**
      * Отримує стрічку постів поточного користувача (feed)
      * Включає:
      * - пости людей, на яких підписаний користувач

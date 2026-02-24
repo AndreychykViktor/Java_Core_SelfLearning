@@ -19,9 +19,10 @@ function ProfilePage() {
   const { setHeaderContent } = useContext(HeaderContentContext);
 
   const { data: pageUser } = useUser(pageUserId);
+  const profileUserId = pageUser?.id ?? (pageUserId?.toString().trim() ? pageUserId : undefined);
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useInfiniteFeed(activeTab, pageUser?.id ?? pageUserId);
+    useInfiniteFeed(activeTab, profileUserId);
 
   const postIds = useMemo(() => {
     const seen = new Set<string>();

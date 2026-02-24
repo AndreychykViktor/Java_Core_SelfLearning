@@ -41,11 +41,11 @@ function Feed({
   }, [inView, hasNextPage, fetchNextPage]);
 
   const postTypeForFeed: PostType | undefined =
-    tabType == "Replies"
+    tabType === "Replies"
       ? "ReplyFeedPost"
-      : tabType == "Tweets"
-      ? "TweetFeedPost"
-      : undefined;
+      : tabType === "Tweets" || tabType === "For You" || tabType === "Following"
+        ? "TweetFeedPost"
+        : undefined;
 
   if (isLoading) {
   return (
@@ -72,7 +72,7 @@ function Feed({
                     layout="position"
                   >
                     <Tweet
-                      repostUserId={tabType == "Tweets" ? userId : undefined}
+                      repostUserId={tabType === "Tweets" ? userId : undefined}
                       postId={id}
                       postType={postTypeForFeed}
                     />

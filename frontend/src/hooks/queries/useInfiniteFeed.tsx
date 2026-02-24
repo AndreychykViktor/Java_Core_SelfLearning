@@ -9,6 +9,7 @@ export type FeedPage = {
 
 /** userId — тільки для стрічки профілю; для "For You" / "Following" не передавати */
 export const useInfiniteFeed = (type: FeedType, userId?: number | string) => {
+  const effectiveUserId = userId != null && String(userId).trim() !== "" ? String(userId) : undefined;
   return useInfiniteQuery<
     FeedPage,
     Error,
@@ -16,14 +17,14 @@ export const useInfiniteFeed = (type: FeedType, userId?: number | string) => {
     [string, FeedType, (number | string)?],
     number
   >({
-    queryKey: ["feed", type, userId],
+    queryKey: ["feed", type, effectiveUserId],
     queryFn: async ({ pageParam = 0 }) => {
       const url = new URL(`${API_URL}/api/feed/get-feed-page`);
       url.searchParams.set("type", type);
       url.searchParams.set("cursor", pageParam.toString());
       url.searchParams.set("limit", "10");
-      if (userId != null && String(userId).trim() !== "") {
-        url.searchParams.set("userId", String(userId));
+      if (effectiveUserId) {
+        url.searchParams.set("userId", effectiveUserId);
       }
 
       const token = localStorage.getItem("jwt");

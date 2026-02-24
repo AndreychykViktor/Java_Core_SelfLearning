@@ -118,6 +118,15 @@ public class PostService {
     }
 
     /**
+     * Глобальна стрічка — усі пости всіх користувачів (для вкладки "For You").
+     */
+    @Transactional(readOnly = true)
+    public Page<PostDto> getGlobalFeed(Pageable pageable) {
+        return postRepository.findAllByOrderByCreatedAtDesc(pageable)
+                .map(this::mapToDto);
+    }
+
+    /**
      * Отримує персоналізовану стрічку постів (feed) поточного користувача
      * Включає пости від людей, на яких підписаний + власні пости
      *

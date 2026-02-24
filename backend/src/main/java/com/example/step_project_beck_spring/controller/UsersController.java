@@ -63,7 +63,7 @@ public class UsersController {
         List<UserPublicDTO> list = ids.stream()
                 .map(idStr -> {
                     try {
-                        return userRepository.findById(UUID.fromString(idStr)).orElse(null);
+                        return userRepository.findByIdWithCollections(UUID.fromString(idStr)).orElse(null);
                     } catch (Exception e) {
                         return null;
                     }

@@ -49,14 +49,11 @@ public class FeedController {
         Pageable pageable = PageRequest.of(page, limit);
         var feedPage = (userId != null && !userId.isBlank())
                 ? postService.getUserPosts(java.util.UUID.fromString(userId), pageable)
-                : "Following".equalsIgnoreCase(type) || "For You".equalsIgnoreCase(type)
+                : "For You".equalsIgnoreCase(type)
+                ? postService.getGlobalFeed(pageable)
+                : "Following".equalsIgnoreCase(type)
                 ? postService.getFeed(pageable)
                 : postService.getRecommended(pageable);
-
-        // For You: якщо стрічка порожня на першій сторінці — показати рекомендовані пости
-        if (userId == null && "For You".equalsIgnoreCase(type) && page == 0 && feedPage.getContent().isEmpty()) {
-            feedPage = postService.getRecommended(pageable);
-        }
 
         List<String> postIds = feedPage.getContent().stream()
                 .map(p -> p.getId() != null ? p.getId().toString() : null)
