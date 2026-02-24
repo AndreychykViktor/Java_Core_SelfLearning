@@ -14,6 +14,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.security.access.AccessDeniedException;
+
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -52,6 +54,8 @@ public class ChatController {
             User currentUser = currentUserService.getCurrentUser();
             List<ChatThreadResponse> threads = chatService.getThreadsForUser(currentUser);
             return ResponseEntity.ok(threads);
+        } catch (AccessDeniedException e) {
+            throw e;
         } catch (Exception e) {
             return ResponseEntity.ok(Collections.emptyList());
         }

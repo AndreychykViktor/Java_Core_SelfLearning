@@ -81,7 +81,7 @@ export const useLikePost = (
         queryClient.setQueryData(key, merged);
         onUpdate?.(merged);
       }
-      queryClient.invalidateQueries({ queryKey: key });
+      // Не інвалідуємо пост — залишаємо оновлений стан у кеші, щоб лайк одразу видно
       queryClient.invalidateQueries({ queryKey: ["currentUser"] });
       queryClient.invalidateQueries({ queryKey: ["feed"], refetchType: "active" });
     },

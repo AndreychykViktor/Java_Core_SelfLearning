@@ -4,7 +4,6 @@ import { useLikePost } from "../../hooks/mutations/useLikePost.tsx";
 import { useBookmarkPost } from "../../hooks/mutations/useBookmarkPost.tsx";
 import { useRepostPost } from "../../hooks/mutations/useRepostPost.tsx";
 import { useQueryClient } from "@tanstack/react-query";
-import { useEffect } from "react";
 import { usePost } from "../../hooks/queries/usePost.tsx";
 import {
   getBookmarkOnUpdate,
@@ -29,8 +28,14 @@ function TweetInteractions({
 
   const likeList =
     (post?.likedBy?.length ? post.likedBy : null) ??
-    (typeof post?.likesCount === "number" ? Array(post.likesCount).fill(0) : []);
-  const bookmarkList = post?.bookmarkedBy ?? [];
+    (typeof post?.likesCount === "number"
+      ? post?.liked && currentUser?.id != null
+        ? [currentUser.id, ...Array(Math.max(0, post.likesCount - 1)).fill(0)]
+        : Array(post.likesCount).fill(0)
+      : []);
+  const bookmarkList =
+    (post?.bookmarkedBy?.length ? post.bookmarkedBy : null) ??
+    (post?.saved && currentUser?.id != null ? [currentUser.id] : []);
   const replyList =
     (post?.replies?.length ? post.replies : null) ??
     (typeof post?.commentsCount === "number" ? Array(post.commentsCount).fill(0) : []);
@@ -53,12 +58,6 @@ function TweetInteractions({
   const repostMutation = useRepostPost(postId, currentUser?.id, {
     onUpdate: getRepostOnUpdate(postId, currentUser?.id, queryClient),
   });
-
-  useEffect(() => {
-    if (postId == 14) {
-      console.log("Curruser is now: " + currentUser);
-    }
-  }, [postId, currentUser]);
 
   const handleReplyModal = () => {
     if (!postId) return;
