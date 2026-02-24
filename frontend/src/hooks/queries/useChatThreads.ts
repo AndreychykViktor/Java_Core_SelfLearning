@@ -44,7 +44,17 @@ export function useGetOrCreateThread(otherUserId: string | null | undefined) {
     queryFn: async () => {
       if (!otherUserId) return null;
       const res = await fetchWithAuth(`${API_URL}/api/chat/thread/${otherUserId}`);
-      if (!res.ok) throw new Error("Failed to open conversation");
+      if (!res.ok) {
+        const text = await res.text();
+        let msg = "Could not start conversation. Try again later.";
+        try {
+          const json = text ? JSON.parse(text) : {};
+          if (json.error && typeof json.error === "string") msg = json.error;
+        } catch {
+          if (res.status === 503) msg = "Chat is temporarily unavailable. Please try again later.";
+        }
+        throw new Error(msg);
+      }
       const data = await res.json();
       return data as ChatThread;
     },

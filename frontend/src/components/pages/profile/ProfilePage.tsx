@@ -21,12 +21,14 @@ function ProfilePage() {
   const { setHeaderContent } = useContext(HeaderContentContext);
   const { data: currentUser } = useCurrentUser();
 
-  const { data: pageUser } = useUser(pageUserId);
-  const profileUserId = pageUser?.id ?? (pageUserId?.toString().trim() ? pageUserId : undefined);
+  const { data: pageUser } = useUser(pageUserId === "me" ? undefined : pageUserId);
+  const profileUserId =
+    pageUserId === "me" ? currentUser?.id : (pageUser?.id ?? (pageUserId?.toString().trim() ? pageUserId : undefined));
   const isOwnProfile = Boolean(
     currentUser != null && profileUserId != null && String(currentUser.id) === String(profileUserId)
   );
   const feedUserId = isOwnProfile ? (profileUserId ?? FAKE_USER_ID) : FAKE_USER_ID;
+  const effectivePageUser = pageUserId === "me" ? currentUser ?? undefined : pageUser;
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
     useInfiniteFeed(activeTab, feedUserId);
@@ -45,22 +47,22 @@ function ProfilePage() {
   }, [data]);
 
   useEffect(() => {
-    if (pageUser) {
+    if (effectivePageUser) {
       setHeaderContent(
         <div className="flex flex-col gap-0.5 justify-center w-full">
-          <p>{pageUser.displayName}</p>
+          <p>{effectivePageUser.displayName}</p>
           <div className="flex items-center gap-1 text-sm text-twitterTextAlt">
-            <p>{(pageUser.posts ?? []).length}</p>
+            <p>{(effectivePageUser.posts ?? []).length}</p>
             <p>Posts</p>
           </div>
         </div>
       );
     }
-  }, [pageUser]);
+  }, [effectivePageUser, setHeaderContent]);
 
   return (
     <div className="flex flex-col h-full w-full flex-grow xl:border-x border-twitterBorder scrollbar-blue overflow-y-auto">
-      <ProfilePageOverview pageUser={pageUser} />
+      <ProfilePageOverview pageUser={effectivePageUser} />
 
       <div className="">
         <TabList
@@ -71,15 +73,15 @@ function ProfilePage() {
       </div>
 
       <div className="">
-        {activeTab == "Tweets" && pageUser?.pinnedPostId != null && (
+        {activeTab == "Tweets" && effectivePageUser?.pinnedPostId != null && (
           <Tweet
             postType="TweetFeedPost"
-            postId={pageUser.pinnedPostId}
+            postId={effectivePageUser.pinnedPostId}
             isPinned={true}
           />
         )}
         <Feed
-          userId={pageUser?.id}
+          userId={effectivePageUser?.id}
           isLoading={isLoading}
           key={activeTab}
           postIdsArray={postIds}

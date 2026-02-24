@@ -15,10 +15,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -38,13 +40,21 @@ public class ChatController {
             @ApiResponse(responseCode = "404", description = "Користувач не знайдено")
     })
     @GetMapping("/thread/{otherUserId}")
-    public ResponseEntity<ChatThreadResponse> getOrCreateThread(@PathVariable UUID otherUserId) {
-        User currentUser = currentUserService.getCurrentUser();
-        User otherUser = userRepository.findById(otherUserId)
-                .orElseThrow(() -> new IllegalArgumentException("User not found: " + otherUserId));
-        
-        ChatThreadResponse thread = chatService.getOrCreateThread(currentUser, otherUser);
-        return ResponseEntity.ok(thread);
+    public ResponseEntity<?> getOrCreateThread(@PathVariable UUID otherUserId) {
+        try {
+            User currentUser = currentUserService.getCurrentUser();
+            User otherUser = userRepository.findById(otherUserId)
+                    .orElseThrow(() -> new IllegalArgumentException("User not found: " + otherUserId));
+            ChatThreadResponse thread = chatService.getOrCreateThread(currentUser, otherUser);
+            return ResponseEntity.ok(thread);
+        } catch (AccessDeniedException e) {
+            throw e;
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("error", e.getMessage()));
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("error", "Chat is temporarily unavailable. Please try again later."));
+        }
     }
 
     @Operation(summary = "Отримати всі треди користувача", description = "Повертає список всіх чат-тредів поточного користувача, відсортованих за часом оновлення")
