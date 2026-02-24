@@ -26,7 +26,11 @@ export function TweetMainRow({
       <div className="relative w-12 flex justify-center">
         <UserHoverCardTrigger userId={post.userId}>
           <div className="w-12 h-12">
-            <ProfilePic userId={post.userId} />
+            <ProfilePic
+              userId={post.userId}
+              avatarUrl={post.authorAvatarUrl}
+              displayName={post.authorDisplayName}
+            />
           </div>
         </UserHoverCardTrigger>
         {isParentPost && (
@@ -39,8 +43,10 @@ export function TweetMainRow({
           <PostUserCard
             postId={post.id}
             isModal={isModal}
-            postUserId={postUser?.id}
+            postUserId={postUser?.id ?? post.userId}
             mainPost={isMainPost}
+            authorDisplayName={post.authorDisplayName}
+            authorAvatarUrl={post.authorAvatarUrl}
           />
         </div>
         {!isMainPost && (

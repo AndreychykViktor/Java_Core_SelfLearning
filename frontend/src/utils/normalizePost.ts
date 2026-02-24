@@ -1,13 +1,13 @@
 import type { Post } from "../types/Post.ts";
 import type { PostMedia } from "../types/PostMedia.ts";
 
-/** Відповідь бекенду (PostDto): content, author, liked, saved */
+/** Відповідь бекенду (PostDto): content, author (UserSummaryDto), liked, saved */
 type ApiPost = {
   id: string;
   content?: string;
   text?: string;
   imageUrl?: string;
-  author?: { id: string };
+  author?: { id: string; firstName?: string; lastName?: string; avatarUrl?: string };
   userId?: string;
   createdAt?: string;
   likesCount?: number;
@@ -30,6 +30,12 @@ export function normalizePost(api: ApiPost | null | undefined): Post {
   }
   const str = (v: unknown) => (typeof v === "string" ? v : "");
   const userId = api.author?.id ?? api.userId ?? "";
+  const author = api.author as { firstName?: string; lastName?: string; avatarUrl?: string } | undefined;
+  const authorDisplayName =
+    author && (author.firstName != null || author.lastName != null)
+      ? [author.firstName, author.lastName].filter(Boolean).join(" ").trim()
+      : undefined;
+  const authorAvatarUrl = author?.avatarUrl ? str(author.avatarUrl) : undefined;
   const text = str(api.content ?? api.text);
   const createdAt =
     typeof api.createdAt === "string"
@@ -82,6 +88,8 @@ export function normalizePost(api: ApiPost | null | undefined): Post {
     commentsCount: typeof api.commentsCount === "number" ? api.commentsCount : undefined,
     likesCount: typeof api.likesCount === "number" ? api.likesCount : undefined,
     repostsCount: typeof api.repostsCount === "number" ? api.repostsCount : undefined,
+    authorDisplayName: authorDisplayName || undefined,
+    authorAvatarUrl: authorAvatarUrl || undefined,
   };
 }
 

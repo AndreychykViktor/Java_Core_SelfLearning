@@ -12,6 +12,8 @@ type PostUserCardProps = {
   isReplyFeedPost?: boolean;
   postUserId?: number | string;
   isModal?: boolean;
+  authorDisplayName?: string;
+  authorAvatarUrl?: string;
 };
 
 export function PostUserCard({
@@ -19,12 +21,16 @@ export function PostUserCard({
   postUserId,
   mainPost,
   isModal,
+  authorDisplayName: authorNameFromPost,
+  authorAvatarUrl: _authorAvatarUrl,
 }: PostUserCardProps) {
   const { data: post } = usePost(postId);
 
-  const { data: postUser } = useUser(postUserId ?? -1);
+  const { data: postUser } = useUser(postUserId != null && postUserId !== "" && postUserId !== -1 ? postUserId : undefined);
 
-  //TODO extract verified into own component
+  const displayName = postUser?.displayName ?? authorNameFromPost;
+
+  const hasAuthorInfo = !!postUser || !!displayName;
 
   return (
     <>
@@ -33,24 +39,30 @@ export function PostUserCard({
           mainPost ? "flex-col" : "justify-between"
         } text-twitterText w-full`}
       >
-        {postUser && (
+        {hasAuthorInfo && (
           <div className="flex w-full justify-between">
             <div className="flex gap-1 w-full min-w-0 h-fit overflow-hidden">
-              <UserHoverCardTrigger userId={postUser.id}>
+              <UserHoverCardTrigger userId={String(postUserId ?? "")}>
                 <div className="flex gap-1 min-w-0 h-fit items-center">
                   <div className="font-bold truncate min-w-0">
-                    <DisplayNameComponent
-                      user={postUser}
-                      truncate={!mainPost}
-                    />
+                    {postUser ? (
+                      <DisplayNameComponent
+                        user={postUser}
+                        truncate={!mainPost}
+                      />
+                    ) : (
+                      <span className="truncate">{displayName}</span>
+                    )}
                   </div>
                 </div>
               </UserHoverCardTrigger>
-              <UserHoverCardTrigger userId={postUser.id}>
-                <div className="text-twitterTextAlt text-md truncate min-w-0">
-                  <UsernameComponent truncate={!mainPost} user={postUser} />
-                </div>
-              </UserHoverCardTrigger>
+              {postUser && (
+                <UserHoverCardTrigger userId={String(postUserId ?? "")}>
+                  <div className="text-twitterTextAlt text-md truncate min-w-0">
+                    <UsernameComponent truncate={!mainPost} user={postUser} />
+                  </div>
+                </UserHoverCardTrigger>
+              )}
 
               <TweetCreatedAgo
                 open={!mainPost && !!post}

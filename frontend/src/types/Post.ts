@@ -23,4 +23,8 @@ export type Post = {
   commentsCount?: number;
   likesCount?: number;
   repostsCount?: number;
-};
+  /** Ім'я автора з API (для відображення до завантаження user) */
+  authorDisplayName?: string;
+  /** Аватар автора з API */
+  authorAvatarUrl?: string;
+}
