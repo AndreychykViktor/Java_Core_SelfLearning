@@ -10,8 +10,8 @@ export const useLikePost = (
 ) => {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async () => {
+  return useMutation<Post, Error, { isLiked: boolean }, { previous: Post | null | undefined }>({
+    mutationFn: async (_vars) => {
       if (currentUserId == null) throw new Error("Not authenticated");
       const token = localStorage.getItem("jwt");
       const res = await fetch(`${API_URL}/api/likes/${postId}`, {

@@ -10,8 +10,8 @@ export const useBookmarkPost = (
 ) => {
   const queryClient = useQueryClient();
 
-  return useMutation({
-    mutationFn: async ({ isBookmarked }: { isBookmarked: boolean }) => {
+  return useMutation<Post | undefined, Error, { isBookmarked: boolean }, { previous: Post | null | undefined }>({
+    mutationFn: async ({ isBookmarked }) => {
       const token = localStorage.getItem("jwt");
       const url = `${API_URL}/api/posts/${postId}/save`;
       const res = await fetch(url, {
@@ -53,14 +53,13 @@ export const useBookmarkPost = (
     },
 
     onError: (_err, _vars, context) => {
-      if (context?.previous) {
+      if (context?.previous != null) {
         queryClient.setQueryData(["post", postId], context.previous);
       }
     },
 
-    onSuccess: (updatedPost: Post) => {
-      // queryClient.setQueryData(["post", postId], updatedPost);
-      onUpdate?.(updatedPost);
+    onSuccess: (updatedPost) => {
+      if (updatedPost) onUpdate?.(updatedPost);
       queryClient.invalidateQueries({ queryKey: ["post", postId] });
       queryClient.invalidateQueries({ queryKey: ["currentUser"] });
     },
