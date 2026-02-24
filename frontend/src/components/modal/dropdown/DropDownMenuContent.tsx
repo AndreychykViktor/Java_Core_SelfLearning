@@ -93,7 +93,7 @@ export function DropdownMenuContent({
             <div className="flex items-center gap-2">
               <HeroIcon iconName="UserPlusIcon" className="h-4 w-4" />
               {currentUser && (pageUser?.followers ?? []).includes(currentUser.id) ? (
-                <p>unfollow @{pageUser.username}</p>
+                <p>unfollow @{pageUser?.username}</p>
               ) : (
                 <p>follow @{pageUser?.username}</p>
               )}
