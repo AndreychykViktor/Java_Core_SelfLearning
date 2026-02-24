@@ -8,6 +8,7 @@ import { useCurrentUser } from "../../hooks/auth/useCurrentUser.tsx";
 import { useQueryClient } from "@tanstack/react-query";
 import ProfilePic from "../user/ProfilePic.tsx";
 import LoadingIcon from "../common/icons/LoadingIcon.tsx";
+import ChatThreadRow from "../chat/ChatThreadRow.tsx";
 
 function MessagesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -79,29 +80,14 @@ function MessagesPage() {
       return (
         <div className="flex h-full w-full flex-grow xl:border-x border-twitterBorder overflow-hidden flex-col md:flex-row">
           <div className="w-full md:w-80 shrink-0 border-b md:border-b-0 md:border-r border-twitterBorder overflow-y-auto flex flex-col">
-            {threadsToRender.map((thread) => {
-              const o = thread.otherParticipant;
-              const name = o?.displayName ?? o?.username ?? o?.email ?? "User";
-              const isSelected = effectiveSelectedId === thread.id;
-                return (
-                  <button
-                    key={thread.id}
-                    type="button"
-                    onClick={() => setSelectedThreadId(thread.id)}
-                    className={`w-full flex items-center gap-3 p-3 text-left hover:bg-twitterTextAlt/10 transition ${isSelected ? "bg-twitterTextAlt/20" : ""}`}
-                  >
-                    <div className="w-12 h-12 shrink-0">
-                      <ProfilePic userId={o?.id} avatarUrl={o?.avatarUrl} disableNavigation />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-semibold text-[var(--color-main)] truncate">{name}</p>
-                      {thread.unreadCount > 0 && (
-                        <p className="text-sm text-twitterTextAlt">{thread.unreadCount} new</p>
-                      )}
-                    </div>
-                  </button>
-                );
-              })}
+            {threadsToRender.map((thread) => (
+              <ChatThreadRow
+                key={thread.id}
+                thread={thread}
+                isSelected={effectiveSelectedId === thread.id}
+                onSelect={() => setSelectedThreadId(thread.id)}
+              />
+            ))}
             </div>
             <div className="flex-1 flex flex-col min-h-0 bg-[var(--background-main)]">
               {other && (
@@ -207,31 +193,14 @@ function MessagesPage() {
   return (
     <div className="flex h-full w-full flex-grow xl:border-x border-twitterBorder overflow-hidden flex-col md:flex-row">
       <div className="w-full md:w-80 shrink-0 border-b md:border-b-0 md:border-r border-twitterBorder overflow-y-auto flex flex-col">
-        {displayThreads.map((thread) => {
-          const other = thread.otherParticipant;
-          const name = other?.displayName ?? other?.username ?? other?.email ?? "User";
-          const isSelected = selectedThreadId === thread.id;
-          return (
-            <button
-              key={thread.id}
-              type="button"
-              onClick={() => setSelectedThreadId(thread.id)}
-              className={`w-full flex items-center gap-3 p-3 text-left hover:bg-twitterTextAlt/10 transition ${
-                isSelected ? "bg-twitterTextAlt/20" : ""
-              }`}
-            >
-              <div className="w-12 h-12 shrink-0">
-                <ProfilePic userId={other?.id} avatarUrl={other?.avatarUrl} disableNavigation />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-semibold text-[var(--color-main)] truncate">{name}</p>
-                {thread.unreadCount > 0 && (
-                  <p className="text-sm text-twitterTextAlt">{thread.unreadCount} new</p>
-                )}
-              </div>
-            </button>
-          );
-        })}
+        {displayThreads.map((thread) => (
+          <ChatThreadRow
+            key={thread.id}
+            thread={thread}
+            isSelected={selectedThreadId === thread.id}
+            onSelect={() => setSelectedThreadId(thread.id)}
+          />
+        ))}
       </div>
       <div className="flex-1 flex flex-col min-h-0 bg-[var(--background-main)]">
         {selectedThreadId ? (
