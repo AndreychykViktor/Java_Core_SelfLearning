@@ -55,6 +55,9 @@ public class UsersController {
         return ResponseEntity.ok(body);
     }
 
+    /**
+     * Батч отримання користувачів. idStr може бути UUID або email (для профілю за посиланням).
+     */
     @PostMapping("/get-users")
     public ResponseEntity<List<UserPublicDTO>> getUsersByIds(@RequestBody List<String> ids) {
         if (ids == null || ids.isEmpty()) {
@@ -62,10 +65,12 @@ public class UsersController {
         }
         List<UserPublicDTO> list = ids.stream()
                 .map(idStr -> {
+                    if (idStr == null || idStr.isBlank()) return null;
                     try {
-                        return userRepository.findByIdWithCollections(UUID.fromString(idStr)).orElse(null);
+                        return userRepository.findByIdWithCollections(UUID.fromString(idStr.trim())).orElse(null);
                     } catch (Exception e) {
-                        return null;
+                        return userRepository.findByEmail(idStr.trim()).map(u ->
+                                userRepository.findByIdWithCollections(u.getId()).orElse(u)).orElse(null);
                     }
                 })
                 .filter(u -> u != null)

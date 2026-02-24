@@ -4,12 +4,18 @@ import { useLocation } from "react-router-dom";
 
 type ProfilePicComponentProps = {
   userId?: string | number;
+  /** Якщо передано, використовується одразу (наприклад з чату), без очікування useUser */
+  avatarUrl?: string | null;
+  /** Відображуване ім'я (для alt/tooltip) */
+  displayName?: string | null;
   disableNavigation?: boolean;
   showForSample?: boolean;
 };
 
 function ProfilePic({
   userId,
+  avatarUrl: avatarUrlProp,
+  displayName,
   disableNavigation,
   showForSample,
 }: ProfilePicComponentProps) {
@@ -47,19 +53,21 @@ function ProfilePic({
   }
 
   const avatarUrl =
+    (avatarUrlProp?.trim() && avatarUrlProp) ||
     user?.profilePictureUrl?.trim() ||
     `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(String(userId ?? user?.id ?? "default"))}`;
 
+  const canShowImg = user || (avatarUrlProp?.trim() && avatarUrlProp);
   return (
     <>
-      {user ? (
+      {canShowImg ? (
         <img
           onClick={(e) => navigateToProfile(e)}
           className={`h-full w-full rounded-full object-cover ${
             isTweetPage ? "hover:cursor-pointer" : ""
           } ${disableNavigation ? "" : "hover:opacity-75"}`}
           src={avatarUrl}
-          alt=""
+          alt={displayName ?? ""}
         />
       ) : (
         <div className="w-full h-full rounded-full bg-gray-600 animate-pulse" />

@@ -91,7 +91,7 @@ function MessagesPage() {
                     className={`w-full flex items-center gap-3 p-3 text-left hover:bg-twitterTextAlt/10 transition ${isSelected ? "bg-twitterTextAlt/20" : ""}`}
                   >
                     <div className="w-12 h-12 shrink-0">
-                      <ProfilePic userId={o?.id} disableNavigation />
+                      <ProfilePic userId={o?.id} avatarUrl={o?.avatarUrl} disableNavigation />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold text-[var(--color-main)] truncate">{name}</p>
@@ -107,10 +107,10 @@ function MessagesPage() {
               {other && (
                 <div className="shrink-0 flex items-center gap-2 px-4 py-2 border-b border-twitterBorder">
                   <div className="w-8 h-8 shrink-0">
-                    <ProfilePic userId={other.id} disableNavigation />
+                    <ProfilePic userId={other.id} avatarUrl={other.avatarUrl} disableNavigation />
                   </div>
                   <p className="font-semibold text-[var(--color-main)] truncate">
-                    {other.displayName || other.username || other.email || "User"}
+                    {other.displayName ?? other.username ?? other.email ?? "User"}
                   </p>
                 </div>
               )}
@@ -127,7 +127,7 @@ function MessagesPage() {
                       >
                         {!isOwn && (
                           <div className="w-8 h-8 shrink-0 mt-0.5">
-                            <ProfilePic userId={msg.senderId} disableNavigation />
+                            <ProfilePic userId={msg.senderId} avatarUrl={msg.senderAvatarUrl} disableNavigation />
                           </div>
                         )}
                         <div
@@ -139,7 +139,7 @@ function MessagesPage() {
                         >
                           {!isOwn && (
                             <p className="text-xs font-semibold opacity-90 mb-0.5">
-                              {msg.senderDisplayName || msg.senderUsername || "User"}
+                              {msg.senderDisplayName ?? msg.senderUsername ?? "User"}
                             </p>
                           )}
                           <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>
@@ -221,7 +221,7 @@ function MessagesPage() {
               }`}
             >
               <div className="w-12 h-12 shrink-0">
-                <ProfilePic userId={other?.id} disableNavigation />
+                <ProfilePic userId={other?.id} avatarUrl={other?.avatarUrl} disableNavigation />
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-[var(--color-main)] truncate">{name}</p>
@@ -239,10 +239,10 @@ function MessagesPage() {
             {otherParticipant && (
               <div className="shrink-0 flex items-center gap-2 px-4 py-2 border-b border-twitterBorder">
                 <div className="w-8 h-8 shrink-0">
-                  <ProfilePic userId={otherParticipant.id} disableNavigation />
+                  <ProfilePic userId={otherParticipant.id} avatarUrl={otherParticipant.avatarUrl} disableNavigation />
                 </div>
                 <p className="font-semibold text-[var(--color-main)] truncate">
-                  {otherParticipant.displayName || otherParticipant.username || otherParticipant.email || "User"}
+                  {otherParticipant.displayName ?? otherParticipant.username ?? otherParticipant.email ?? "User"}
                 </p>
               </div>
             )}
@@ -261,7 +261,7 @@ function MessagesPage() {
                     >
                       {!isOwn && (
                         <div className="w-8 h-8 shrink-0 mt-0.5">
-                          <ProfilePic userId={msg.senderId} disableNavigation />
+                          <ProfilePic userId={msg.senderId} avatarUrl={msg.senderAvatarUrl} disableNavigation />
                         </div>
                       )}
                       <div
@@ -273,7 +273,7 @@ function MessagesPage() {
                       >
                         {!isOwn && (
                           <p className="text-xs font-semibold opacity-90 mb-0.5">
-                            {msg.senderDisplayName || msg.senderUsername || "User"}
+                            {msg.senderDisplayName ?? msg.senderUsername ?? "User"}
                           </p>
                         )}
                         <p className="text-sm whitespace-pre-wrap break-words">{msg.content}</p>

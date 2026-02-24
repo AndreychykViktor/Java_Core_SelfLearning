@@ -35,12 +35,15 @@ public class ChatMessageResponse {
         this.messageType = messageType;
     }
 
+    /** Ім'я/нік відправника: "Ім'я Прізвище" або email, ніколи не null. */
     private static String displayNameFor(com.example.step_project_beck_spring.entities.User user) {
-        if (user == null) return null;
+        if (user == null) return "User";
         String first = user.getFirstName() != null ? user.getFirstName() : "";
         String last = user.getLastName() != null ? user.getLastName() : "";
         String name = (first + " " + last).trim();
-        return !name.isEmpty() ? name : user.getEmail();
+        if (!name.isEmpty()) return name;
+        String email = user.getEmail();
+        return (email != null && !email.isBlank()) ? email : "User";
     }
 
     public static ChatMessageResponse from(ChatMessage message) {

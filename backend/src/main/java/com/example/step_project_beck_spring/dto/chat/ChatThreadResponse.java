@@ -30,12 +30,15 @@ public class ChatThreadResponse {
         this.otherParticipant = otherParticipant;
     }
 
+    /** Ім'я/нік для відображення: "Ім'я Прізвище" або email, ніколи не null. */
     private static String displayNameFor(User user) {
-        if (user == null) return null;
+        if (user == null) return "User";
         String first = user.getFirstName() != null ? user.getFirstName() : "";
         String last = user.getLastName() != null ? user.getLastName() : "";
         String name = (first + " " + last).trim();
-        return !name.isEmpty() ? name : user.getEmail();
+        if (!name.isEmpty()) return name;
+        String email = user.getEmail();
+        return (email != null && !email.isBlank()) ? email : "User";
     }
 
     public static ChatThreadResponse from(ChatThread thread, User currentUser, Long unreadCount) {
