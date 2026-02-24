@@ -7,6 +7,7 @@ export type FeedPage = {
   nextCursor: number | null;
 };
 
+/** userId — тільки для стрічки профілю; для "For You" / "Following" не передавати */
 export const useInfiniteFeed = (type: FeedType, userId?: number | string) => {
   return useInfiniteQuery<
     FeedPage,
@@ -21,7 +22,7 @@ export const useInfiniteFeed = (type: FeedType, userId?: number | string) => {
       url.searchParams.set("type", type);
       url.searchParams.set("cursor", pageParam.toString());
       url.searchParams.set("limit", "10");
-      if (userId !== undefined && userId !== null && String(userId).trim() !== "") {
+      if (userId != null && String(userId).trim() !== "") {
         url.searchParams.set("userId", String(userId));
       }
 
@@ -35,7 +36,7 @@ export const useInfiniteFeed = (type: FeedType, userId?: number | string) => {
       console.log("INFINITE PAGE RES: ", response);
       return response;
     },
-    initialPageParam: !!userId && type == "For You" ? 0 : Date.now() + 60_000,
+    initialPageParam: type === "For You" ? 0 : Date.now() + 60_000,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     staleTime: 1000 * 60,
   });

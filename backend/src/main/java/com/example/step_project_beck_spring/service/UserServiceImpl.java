@@ -22,7 +22,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserPublicDTO getUserById(UUID id) {
-        User user = userRepository.findById(id)
+        User user = userRepository.findByIdWithCollections(id)
                 .orElseThrow(() -> new NoSuchElementException("User not found with id: " + id));
         return convertToDTO(user);
     }

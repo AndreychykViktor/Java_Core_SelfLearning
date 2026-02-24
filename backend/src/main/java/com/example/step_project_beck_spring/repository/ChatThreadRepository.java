@@ -13,8 +13,8 @@ import java.util.UUID;
 public interface ChatThreadRepository extends JpaRepository<ChatThread, UUID> {
 
     @Query("""
-        SELECT t FROM ChatThread t 
-        JOIN t.participants p 
+        SELECT DISTINCT t FROM ChatThread t 
+        JOIN FETCH t.participants p 
         WHERE p = :user 
         ORDER BY CASE WHEN t.updatedAt IS NOT NULL THEN t.updatedAt ELSE t.createdAt END DESC
         """)

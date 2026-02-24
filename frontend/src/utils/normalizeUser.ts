@@ -16,6 +16,8 @@ type ApiUser = {
   posts?: unknown[];
   followers?: unknown[];
   following?: unknown[];
+  followersCount?: number;
+  followingCount?: number;
   [key: string]: unknown;
 };
 
@@ -41,8 +43,12 @@ export function normalizeUser(api: ApiUser | null | undefined): User {
     replies: [],
     likedPosts: [],
     bookmarkedPosts: [],
-    followers: Array.isArray(api.followers) ? api.followers as number[] : [],
-    following: Array.isArray(api.following) ? api.following as number[] : [],
+    followers: Array.isArray(api.followers)
+      ? (api.followers as (number | string)[])
+      : (typeof api.followersCount === "number" ? Array(api.followersCount).fill(0) : []),
+    following: Array.isArray(api.following)
+      ? (api.following as (number | string)[])
+      : (typeof api.followingCount === "number" ? Array(api.followingCount).fill(0) : []),
     retweets: [],
     profilePictureUrl,
     bannerImageUrl,

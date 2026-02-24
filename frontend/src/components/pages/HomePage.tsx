@@ -14,7 +14,7 @@ function HomePage() {
   const { setHeaderContent } = useContext(HeaderContentContext);
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useInfiniteFeed(activeTab, currentUser?.id);
+    useInfiniteFeed(activeTab);
 
   const postIds = useMemo(() => {
     const seen = new Set<string>();

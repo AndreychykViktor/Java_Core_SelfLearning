@@ -86,6 +86,7 @@ public class UserController {
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User currentUser = userRepository.findByEmail(email)
                 .orElseThrow(() -> new NoSuchElementException("User not found"));
+        currentUser = userRepository.findByIdWithCollections(currentUser.getId()).orElse(currentUser);
 
         // Для /me завжди following = false (немає сенсу підписуватися на себе)
         UserPublicDTO dto = mapToPublicDTO(currentUser);
