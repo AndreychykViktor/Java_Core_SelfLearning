@@ -78,9 +78,9 @@ public class ChatServiceImpl implements ChatService {
                 .orElseThrow(() -> new EntityNotFoundException("Chat thread not found: " + threadId));
         validateParticipation(thread, currentUser);
         
-        // Отримуємо останні 20 повідомлень (відсортовані за датою створення DESC)
-        Pageable pageable = PageRequest.of(0, 20, Sort.by("createdAt").descending());
-        List<ChatMessage> messages = messageRepository.findByThreadOrderByCreatedAtDesc(thread, pageable);
+        // Отримуємо останні 20 повідомлень з відправником (ім'я, аватар) в одному запиті
+        Pageable pageable = PageRequest.of(0, 20);
+        List<ChatMessage> messages = messageRepository.findByThreadOrderByCreatedAtDescWithSender(thread, pageable);
         
         // Реверсуємо список, щоб найстаріші були першими (для правильного відображення в чаті)
         Collections.reverse(messages);

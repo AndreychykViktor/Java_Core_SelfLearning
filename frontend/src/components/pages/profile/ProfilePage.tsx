@@ -27,15 +27,14 @@ function ProfilePage() {
   const { data: currentUser } = useCurrentUser();
 
   const { data: pageUser } = useUser(pageUserId === "me" ? undefined : pageUserId);
-  const profileUserId =
-    pageUserId === "me" ? currentUser?.id : (pageUser?.id ?? (pageUserId?.toString().trim() ? pageUserId : undefined));
-  const feedUserId = profileUserId ?? (isValidUuid(pageUserId) ? pageUserId : undefined) ?? FAKE_USER_ID;
   const effectivePageUser = pageUserId === "me" ? currentUser ?? undefined : pageUser;
-
+  const feedUserId =
+    (pageUserId === "me" ? currentUser?.id : (pageUser?.id ?? (isValidUuid(pageUserId) ? pageUserId : undefined))) ??
+    FAKE_USER_ID;
   const hasRealProfileUser = Boolean(
     pageUserId === "me" ? currentUser?.id : pageUser?.id
   );
-  const canLoadFeed = hasRealProfileUser || (pageUserId !== "me" && isValidUuid(pageUserId));
+  const canLoadFeed = pageUserId !== "" && feedUserId !== FAKE_USER_ID;
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading: feedLoading } =
     useInfiniteFeed(activeTab, feedUserId, { enabled: canLoadFeed });
   const userLoading = pageUserId === "me" ? currentUser === undefined : (pageUserId !== "" && pageUser === undefined);

@@ -57,7 +57,7 @@ function ProfilePic({
     user?.profilePictureUrl?.trim() ||
     `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(String(userId ?? user?.id ?? "default"))}`;
 
-  const canShowImg = user || (avatarUrlProp?.trim() && avatarUrlProp);
+  const canShowImg = !!avatarUrl;
   return (
     <>
       {canShowImg ? (

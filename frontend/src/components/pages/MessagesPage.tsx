@@ -127,7 +127,7 @@ function MessagesPage() {
                       >
                         {!isOwn && (
                           <div className="w-8 h-8 shrink-0 mt-0.5">
-                            <ProfilePic userId={msg.senderId} avatarUrl={msg.senderAvatarUrl} disableNavigation />
+                            <ProfilePic userId={msg.senderId} avatarUrl={msg.senderAvatarUrl} displayName={msg.senderDisplayName ?? msg.senderUsername} disableNavigation />
                           </div>
                         )}
                         <div
@@ -261,7 +261,7 @@ function MessagesPage() {
                     >
                       {!isOwn && (
                         <div className="w-8 h-8 shrink-0 mt-0.5">
-                          <ProfilePic userId={msg.senderId} avatarUrl={msg.senderAvatarUrl} disableNavigation />
+                          <ProfilePic userId={msg.senderId} avatarUrl={msg.senderAvatarUrl} displayName={msg.senderDisplayName ?? msg.senderUsername} disableNavigation />
                         </div>
                       )}
                       <div

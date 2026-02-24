@@ -9,9 +9,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -48,7 +52,7 @@ public class FeedController {
         int page = cursor < 0 ? 0 : (int) (cursor / limit);
         Pageable pageable = PageRequest.of(page, limit);
         var feedPage = (userId != null && !userId.isBlank())
-                ? postService.getUserPosts(java.util.UUID.fromString(userId), pageable)
+                ? parseUserIdAndGetUserPosts(userId, pageable)
                 : "For You".equalsIgnoreCase(type)
                 ? postService.getGlobalFeed(pageable)
                 : "Following".equalsIgnoreCase(type)
@@ -67,5 +71,13 @@ public class FeedController {
         body.put("posts", postIds);
         body.put("nextCursor", nextCursor);
         return ResponseEntity.ok(body);
+    }
+
+    private Page<com.example.step_project_beck_spring.dto.PostDto> parseUserIdAndGetUserPosts(String userId, Pageable pageable) {
+        try {
+            return postService.getUserPosts(UUID.fromString(userId.trim()), pageable);
+        } catch (IllegalArgumentException e) {
+            return new PageImpl<>(List.of(), pageable, 0);
+        }
     }
 }
