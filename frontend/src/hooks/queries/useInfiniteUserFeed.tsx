@@ -2,24 +2,25 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { API_URL } from "../../constants/env.ts";
 
 type UserPage = {
-  users: number[];
+  users: string[];
   nextCursor: number | null;
 };
 
 export function useInfiniteUsers() {
   return useInfiniteQuery<UserPage, Error>({
     queryKey: ["discoverUsers"],
-    queryFn: async ({ pageParam = Date.now() + 60_000 }) => {
+    queryFn: async ({ pageParam = 0 }) => {
+      const token = typeof window !== "undefined" ? localStorage.getItem("jwt") : null;
+      const cursor = typeof pageParam === "number" ? pageParam : 0;
       const res = await fetch(
-        `${API_URL}/api/users/get-discover?cursor=${pageParam ?? ""}&limit=20`
+        `${API_URL}/api/users/get-discover?cursor=${cursor}&limit=20`,
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} }
       );
       if (!res.ok) throw new Error("Failed to fetch users");
-
       const result = await res.json();
-      console.log("Got user feed:", result);
       return result;
     },
-    getNextPageParam: (lastPage) => lastPage.nextCursor,
-    initialPageParam: Date.now() + 60_000,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+    initialPageParam: 0,
   });
 }

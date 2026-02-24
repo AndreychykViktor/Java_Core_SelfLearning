@@ -6,13 +6,16 @@ export function useUserSearch(query: string) {
     queryKey: ["userSearch", query],
     queryFn: async () => {
       if (!query) return [];
+      const token = typeof window !== "undefined" ? localStorage.getItem("jwt") : null;
       const res = await fetch(
-        `${API_URL}/api/users/search?q=${encodeURIComponent(query)}`
+        `${API_URL}/api/user/search?q=${encodeURIComponent(query)}`,
+        { headers: token ? { Authorization: `Bearer ${token}` } : {} }
       );
       if (!res.ok) throw new Error("Failed to fetch");
-      return res.json();
+      const list = await res.json();
+      return Array.isArray(list) ? list : [];
     },
-    enabled: !!query,
+    enabled: !!query.trim(),
     staleTime: 1000 * 10,
   });
 }

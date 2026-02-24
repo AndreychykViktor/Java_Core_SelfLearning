@@ -3,7 +3,7 @@ import { API_URL } from "../../constants/env.ts";
 import type { User } from "../../types/User.ts";
 
 export const usePinPost = (
-  postId: number,
+  postId: number | string,
   { onUpdate }: { onUpdate?: (updatedUser: User) => void } = {}
 ) => {
   const queryClient = useQueryClient();

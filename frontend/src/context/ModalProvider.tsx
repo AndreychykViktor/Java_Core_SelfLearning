@@ -11,7 +11,7 @@ type ModalContextType = {
 };
 
 type ModalData = {
-  mainId?: number;
+  mainId?: number | string;
   auxiliaryId?: PostMedia[];
 };
 

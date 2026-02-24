@@ -2,7 +2,7 @@ import type { User } from "../../../types/User.ts";
 import { PostLine } from "./PostLine.tsx";
 
 type ReplyingToProps = {
-  parentId?: number;
+  parentId?: number | string;
   postUser?: User;
 };
 

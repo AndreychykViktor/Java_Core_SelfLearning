@@ -53,6 +53,11 @@ public class FeedController {
                 ? postService.getFeed(pageable)
                 : postService.getRecommended(pageable);
 
+        // For You: якщо стрічка порожня на першій сторінці — показати рекомендовані пости
+        if (userId == null && "For You".equalsIgnoreCase(type) && page == 0 && feedPage.getContent().isEmpty()) {
+            feedPage = postService.getRecommended(pageable);
+        }
+
         List<String> postIds = feedPage.getContent().stream()
                 .map(p -> p.getId() != null ? p.getId().toString() : null)
                 .filter(id -> id != null)

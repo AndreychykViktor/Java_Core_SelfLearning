@@ -3,8 +3,8 @@ import { API_URL } from "../../constants/env.ts";
 import { updateFirstPageFeed } from "./mutationHelpers/updateFirstPageFeed.tsx";
 
 export const useCreatePost = (
-  currentUserId: number | undefined,
-  parentId?: number
+  currentUserId: (number | string) | undefined,
+  parentId?: number | string
 ) => {
   if (!currentUserId) return;
 

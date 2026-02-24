@@ -4,8 +4,8 @@ import { API_URL } from "../../constants/env.ts";
 import { updateFirstPageFeed } from "./mutationHelpers/updateFirstPageFeed.tsx";
 
 export const useRepostPost = (
-  postId: number,
-  currentUserId: number | undefined,
+  postId: number | string,
+  currentUserId: (number | string) | undefined,
   { onUpdate }: { onUpdate?: (updatedPost: Post) => void } = {}
 ) => {
   const queryClient = useQueryClient();

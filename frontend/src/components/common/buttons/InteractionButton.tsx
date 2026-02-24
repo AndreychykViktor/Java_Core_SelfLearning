@@ -5,7 +5,7 @@ import { useModal } from "../../../context/ModalProvider.tsx";
 import { useCurrentUser } from "../../../hooks/auth/useCurrentUser.tsx";
 
 type InteractionButtonProps = {
-  numberList: number[];
+  numberList: (number | string)[];
   buttonColor: string;
   mutationFunction: () => void;
   iconName: IconName;

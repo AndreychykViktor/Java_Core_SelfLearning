@@ -7,10 +7,10 @@ import UsernameComponent from "../../user/UsernameComponent.tsx";
 import { TweetCreatedAgo } from "../TweetCreatedAgo.tsx";
 
 type PostUserCardProps = {
-  postId: number;
+  postId: number | string;
   mainPost?: boolean;
   isReplyFeedPost?: boolean;
-  postUserId?: number;
+  postUserId?: number | string;
   isModal?: boolean;
 };
 

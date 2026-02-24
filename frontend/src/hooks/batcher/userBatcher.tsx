@@ -1,6 +1,7 @@
 import { create, windowScheduler } from "@yornaath/batshit";
 import type { User } from "../../types/User.ts";
 import { API_URL } from "../../constants/env.ts";
+import { normalizeUser } from "../../utils/normalizeUser.ts";
 
 export const userBatcher = create<User, string>({
   fetcher: async (ids: string[]) => {
@@ -15,7 +16,12 @@ export const userBatcher = create<User, string>({
     });
 
     if (!res.ok) throw new Error("Failed to fetch users");
-    return await res.json();
+    const raw = await res.json();
+    const list: User[] = Array.isArray(raw)
+      ? raw.map((u: unknown) => normalizeUser(u as Parameters<typeof normalizeUser>[0]))
+      : [];
+    // batshit fetcher is typed as Promise<User> but actually expects batch array
+    return list as never;
   },
 
   resolver: (results, id) => {

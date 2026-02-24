@@ -31,10 +31,10 @@ function ExplorePage() {
   } = useInfiniteUsers();
 
   const discoverIds = useMemo(() => {
-    const seen = new Set<number>();
+    const seen = new Set<string>();
     return (
       data?.pages.flatMap((page) =>
-        page.users.filter((id) => {
+        (page.users ?? []).filter((id: string) => {
           if (seen.has(id)) return false;
           seen.add(id);
           return true;
@@ -58,7 +58,7 @@ function ExplorePage() {
         <ExploreSearchBar query={input} setQuery={setInput} />
       </div>
       <div className="overflow-y-auto w-full h-full flex flex-col">
-        {input.length < 1 && discoverIds ? (
+        {input.length < 1 && discoverIds.length > 0 ? (
           <UserSearchFeed
             isInfinite={true}
             idsToLoad={discoverIds}
@@ -74,7 +74,13 @@ function ExplorePage() {
             No Results
           </p>
         ) : (
-          <UserSearchFeed idsToLoad={userIds} />
+          <UserSearchFeed
+            idsToLoad={
+              Array.isArray(userIds)
+                ? userIds.map((u: { id?: string }) => String(u?.id ?? "")).filter(Boolean)
+                : []
+            }
+          />
         )}
       </div>
     </div>

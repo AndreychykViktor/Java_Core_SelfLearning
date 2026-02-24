@@ -3,8 +3,8 @@ import type { User } from "../../../types/User.ts";
 import type { Post } from "../../../types/Post.ts";
 
 export function getLikeOnUpdate(
-  postId: number,
-  currentUserId: number | undefined,
+  postId: number | string,
+  currentUserId: (number | string) | undefined,
   queryClient: QueryClient
 ) {
   return (updatedPost: Post) => {
@@ -13,7 +13,7 @@ export function getLikeOnUpdate(
     queryClient.setQueryData<User>(["currentUser"], (prev) => {
       if (!prev) return prev;
       const list = prev.likedPosts ?? [];
-      const alreadyThere = list.includes(postId);
+      const alreadyThere = list.includes(postId as number);
       const likedPosts = isNowLiked
         ? alreadyThere
           ? list
@@ -26,8 +26,8 @@ export function getLikeOnUpdate(
 }
 
 export function getBookmarkOnUpdate(
-  postId: number,
-  currentUserId: number | undefined,
+  postId: number | string,
+  currentUserId: (number | string) | undefined,
   queryClient: QueryClient
 ) {
   return (updatedPost: Post) => {
@@ -38,7 +38,7 @@ export function getBookmarkOnUpdate(
     queryClient.setQueryData<User>(["currentUser"], (prev) => {
       if (!prev) return prev;
       const list = prev.bookmarkedPosts ?? [];
-      const alreadyThere = list.includes(postId);
+      const alreadyThere = list.includes(postId as number);
       const bookmarkedPosts = isNowBookmarked
         ? alreadyThere
           ? list
@@ -57,8 +57,8 @@ export function getBookmarkOnUpdate(
 }
 
 export function getRepostOnUpdate(
-  postId: number,
-  currentUserId: number | undefined,
+  postId: number | string,
+  currentUserId: (number | string) | undefined,
   queryClient: QueryClient
 ) {
   return (updatedPost: Post) => {
@@ -69,7 +69,7 @@ export function getRepostOnUpdate(
     queryClient.setQueryData<User>(["currentUser"], (prev) => {
       if (!prev) return prev;
       const list = prev.retweets ?? [];
-      const alreadyThere = list.includes(postId);
+      const alreadyThere = list.includes(postId as number);
       const retweetedPosts = isNowRetweeted
         ? alreadyThere
           ? list

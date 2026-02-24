@@ -14,7 +14,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { User } from "../../../types/User.ts";
 
 type DropdownMenuContentProps = {
-  postId: number;
+  postId: number | string;
   mainPost?: boolean;
   closeMenu: () => void;
 };

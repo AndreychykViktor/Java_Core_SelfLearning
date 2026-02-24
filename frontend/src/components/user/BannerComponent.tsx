@@ -1,7 +1,7 @@
 import { useUser } from "../../hooks/queries/useUser.tsx";
 
 type BannerComponentProps = {
-  userId?: number;
+  userId?: number | string;
 };
 
 function BannerComponent({ userId }: BannerComponentProps) {

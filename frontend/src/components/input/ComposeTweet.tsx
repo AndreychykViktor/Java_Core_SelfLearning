@@ -14,7 +14,7 @@ import { ComposePoll } from "./ComposePoll.tsx";
 import { useCurrentUser } from "../../hooks/auth/useCurrentUser.tsx";
 
 type ComposeTweetProps = {
-  parentId?: number;
+  parentId?: number | string;
   setToggle?: (modalType: ModalType) => void;
   showParentPreview?: boolean;
 };

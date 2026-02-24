@@ -7,7 +7,7 @@ import type { PostMedia } from "../../../types/PostMedia.ts";
 
 type ImageModalProps = {
   setToggle: (modalType: ModalType) => void;
-  mediaId: number;
+  mediaId: number | string;
   mediaList: PostMedia[];
 };
 

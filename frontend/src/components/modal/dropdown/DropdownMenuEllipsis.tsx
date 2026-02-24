@@ -5,7 +5,7 @@ import { DropdownMenuContent } from "./DropDownMenuContent.tsx";
 import { useState } from "react";
 
 type DropdownMenuEllipsisProps = {
-  postId: number;
+  postId: number | string;
   mainPost?: boolean;
 };
 

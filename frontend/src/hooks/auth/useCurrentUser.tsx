@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { API_URL } from "../../constants/env";
 import type { User } from "../../types/User";
+import { normalizeUser } from "../../utils/normalizeUser";
 
 export const useCurrentUser = () =>
   useQuery<User>({
@@ -12,7 +13,8 @@ export const useCurrentUser = () =>
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) throw new Error("Failed to fetch current user");
-      return res.json();
+      const data = await res.json();
+      return normalizeUser(data);
     },
     enabled: !!localStorage.getItem("jwt"),
   });

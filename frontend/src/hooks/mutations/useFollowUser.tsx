@@ -5,8 +5,8 @@ import { API_URL } from "../../constants/env.ts";
 type FollowParams = { currentlyFollowing: boolean };
 
 export const useFollowUser = (
-  followerId: number | undefined,
-  followedId: number | undefined,
+  followerId: (number | string) | undefined,
+  followedId: (number | string) | undefined,
   { onUpdate }: { onUpdate?: (updatedFollowed: User) => void } = {}
 ) => {
   const queryClient = useQueryClient();

@@ -4,7 +4,7 @@ import type { FeedPage } from "../../queries/useInfiniteFeed.tsx";
 type FeedUpdateParams = {
   queryClient: QueryClient;
   action: string;
-  currentUserId: number;
+  currentUserId: number | string;
   postId: string | number;
   isRemoving: boolean;
 };

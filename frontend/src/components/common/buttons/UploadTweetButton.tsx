@@ -8,7 +8,7 @@ import { useCurrentUser } from "../../../hooks/auth/useCurrentUser.tsx";
 type UploadTweetButtonProps = {
   textInput: string;
   clearAllInput: () => void;
-  parentId?: number;
+  parentId?: number | string;
   setNewPost?: (post: Post) => void;
   setToggle?: (modalType: ModalType) => void;
   filesWithId: FilesWithId;

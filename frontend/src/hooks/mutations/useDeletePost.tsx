@@ -3,15 +3,15 @@ import { API_URL } from "../../constants/env.ts";
 import { updateFirstPageFeed } from "./mutationHelpers/updateFirstPageFeed.tsx";
 
 export const useDeletePost = (
-  currentUserId: number | undefined,
-  parentId?: number
+  currentUserId: (number | string) | undefined,
+  parentId?: number | string
 ) => {
   if (!currentUserId) return;
 
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (postId: number): Promise<number> => {
+    mutationFn: async (postId: number | string): Promise<number | string> => {
       const token = localStorage.getItem("jwt");
       console.log("Deleting post");
       const res = await fetch(`${API_URL}/api/posts/delete`, {

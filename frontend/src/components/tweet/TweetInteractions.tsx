@@ -13,7 +13,7 @@ import {
 } from "../../hooks/mutations/mutationHelpers/useMutationHelpers.tsx";
 import { useCurrentUser } from "../../hooks/auth/useCurrentUser.tsx";
 type PostInteractionComponentProps = {
-  postId: number;
+  postId: number | string;
   showPadding?: boolean;
 };
 

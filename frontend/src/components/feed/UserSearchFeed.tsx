@@ -8,7 +8,7 @@ import LoadingIcon from "../common/icons/LoadingIcon.tsx";
 import debounce from "lodash.debounce";
 
 type UserSearchFeedProps = {
-  idsToLoad: number[];
+  idsToLoad: (string | number)[];
   fetchNextPage?: () => void;
   hasNextPage?: boolean;
   isFetchingNextPage?: boolean;
@@ -60,7 +60,7 @@ export function UserSearchFeed({
         </div>
       ) : (
         <AnimatePresence mode="popLayout">
-          {idsToLoad.map((userId: number) => (
+          {idsToLoad.map((userId: string | number) => (
             <motion.div
               key={userId}
               {...fadeInFeedMotionProps}
