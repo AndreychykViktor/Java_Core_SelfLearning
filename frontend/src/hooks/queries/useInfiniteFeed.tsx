@@ -7,9 +7,20 @@ export type FeedPage = {
   nextCursor: number | null;
 };
 
+const FAKE_USER_ID = "00000000-0000-0000-0000-000000000000";
+
+export type UseInfiniteFeedOptions = {
+  enabled?: boolean;
+};
+
 /** userId — тільки для стрічки профілю; для "For You" / "Following" не передавати */
-export const useInfiniteFeed = (type: FeedType, userId?: number | string) => {
-  const effectiveUserId = userId != null && String(userId).trim() !== "" ? String(userId) : undefined;
+export const useInfiniteFeed = (
+  type: FeedType,
+  userId?: number | string,
+  options?: UseInfiniteFeedOptions
+) => {
+  const raw = userId != null && String(userId).trim() !== "" ? String(userId) : undefined;
+  const effectiveUserId = raw && raw !== FAKE_USER_ID ? raw : undefined;
   return useInfiniteQuery<
     FeedPage,
     Error,
@@ -40,5 +51,6 @@ export const useInfiniteFeed = (type: FeedType, userId?: number | string) => {
     initialPageParam: type === "For You" ? 0 : Date.now() + 60_000,
     getNextPageParam: (lastPage) => lastPage.nextCursor,
     staleTime: 1000 * 60,
+    enabled: options?.enabled !== false,
   });
 };

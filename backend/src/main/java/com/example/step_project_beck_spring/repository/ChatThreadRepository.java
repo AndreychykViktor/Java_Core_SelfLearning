@@ -15,8 +15,7 @@ public interface ChatThreadRepository extends JpaRepository<ChatThread, UUID> {
     @Query("""
         SELECT DISTINCT t FROM ChatThread t 
         JOIN FETCH t.participants p 
-        WHERE p = :user 
-        ORDER BY CASE WHEN t.updatedAt IS NOT NULL THEN t.updatedAt ELSE t.createdAt END DESC
+        WHERE p = :user
         """)
     List<ChatThread> findAllByParticipant(@Param("user") User user);
 

@@ -27,8 +27,13 @@ function ProfilePage() {
   const feedUserId = profileUserId ?? FAKE_USER_ID;
   const effectivePageUser = pageUserId === "me" ? currentUser ?? undefined : pageUser;
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useInfiniteFeed(activeTab, feedUserId);
+  const hasRealProfileUser = Boolean(
+    pageUserId === "me" ? currentUser?.id : pageUser?.id
+  );
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading: feedLoading } =
+    useInfiniteFeed(activeTab, feedUserId, { enabled: hasRealProfileUser });
+  const userLoading = pageUserId === "me" ? currentUser === undefined : (pageUserId !== "" && pageUser === undefined);
+  const isLoading = feedLoading || (!hasRealProfileUser && userLoading);
 
   const postIds = useMemo(() => {
     const seen = new Set<string>();

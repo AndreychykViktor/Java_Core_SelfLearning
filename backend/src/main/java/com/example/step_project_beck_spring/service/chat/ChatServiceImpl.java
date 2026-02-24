@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -60,6 +61,9 @@ public class ChatServiceImpl implements ChatService {
     public List<ChatThreadResponse> getThreadsForUser(User user) {
         return threadRepository.findAllByParticipant(user)
                 .stream()
+                .sorted(Comparator
+                        .comparing((ChatThread t) -> t.getUpdatedAt() != null ? t.getUpdatedAt() : t.getCreatedAt())
+                        .reversed())
                 .map(thread -> {
                     Long unreadCount = readStatusRepository.countUnreadMessages(thread, user);
                     return ChatThreadResponse.from(thread, user, unreadCount);
