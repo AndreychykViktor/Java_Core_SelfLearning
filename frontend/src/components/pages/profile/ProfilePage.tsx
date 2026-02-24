@@ -24,10 +24,7 @@ function ProfilePage() {
   const { data: pageUser } = useUser(pageUserId === "me" ? undefined : pageUserId);
   const profileUserId =
     pageUserId === "me" ? currentUser?.id : (pageUser?.id ?? (pageUserId?.toString().trim() ? pageUserId : undefined));
-  const isOwnProfile = Boolean(
-    currentUser != null && profileUserId != null && String(currentUser.id) === String(profileUserId)
-  );
-  const feedUserId = isOwnProfile ? (profileUserId ?? FAKE_USER_ID) : FAKE_USER_ID;
+  const feedUserId = profileUserId ?? FAKE_USER_ID;
   const effectivePageUser = pageUserId === "me" ? currentUser ?? undefined : pageUser;
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =

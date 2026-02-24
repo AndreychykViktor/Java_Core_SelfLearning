@@ -26,11 +26,11 @@ public interface ChatReadStatusRepository extends JpaRepository<ChatReadStatus, 
                 SELECT r FROM ChatReadStatus r 
                 WHERE r.thread = :thread AND r.user = :user
             ) 
-            OR m.id > COALESCE((
+            OR m.id > (
                 SELECT r.lastReadMessage.id 
                 FROM ChatReadStatus r 
                 WHERE r.thread = :thread AND r.user = :user
-            ), 0)
+            )
         )
         """)
     Long countUnreadMessages(@Param("thread") ChatThread thread, @Param("user") User user);
