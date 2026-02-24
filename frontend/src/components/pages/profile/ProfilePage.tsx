@@ -6,7 +6,6 @@ import Feed from "../../feed/Feed.tsx";
 import { HeaderContentContext } from "../../../context/HeaderContentProvider.tsx";
 import { useUser } from "../../../hooks/queries/useUser.tsx";
 import { useInfiniteFeed } from "../../../hooks/queries/useInfiniteFeed.tsx";
-import { useCurrentUser } from "../../../hooks/auth/useCurrentUser.tsx";
 import type { FeedType } from "../../../types/FeedType.ts";
 import Tweet from "../../tweet/Tweet.tsx";
 
@@ -16,7 +15,6 @@ function ProfilePage() {
 
   const { ID } = useParams();
   const pageUserId = ID ?? "";
-  const { data: currentUser } = useCurrentUser();
   const { setHeaderContent } = useContext(HeaderContentContext);
 
   const { data: pageUser } = useUser(pageUserId);
