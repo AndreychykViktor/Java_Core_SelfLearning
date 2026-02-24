@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { HeaderContentContext } from "../../context/HeaderContentProvider.tsx";
-import { useChatThreads, useGetOrCreateThread } from "../../hooks/queries/useChatThreads.ts";
+import { useChatThreads, useGetOrCreateThread, getOtherParticipantFromThread } from "../../hooks/queries/useChatThreads.ts";
 import { useChatMessages } from "../../hooks/queries/useChatMessages.ts";
 import { useSendChatMessage } from "../../hooks/mutations/useSendChatMessage.ts";
 import { useCurrentUser } from "../../hooks/auth/useCurrentUser.tsx";
@@ -38,7 +38,7 @@ function MessagesPage() {
 
   const displayThreads = threads.length > 0 ? threads : (threadFromProfile ? [threadFromProfile] : []);
   const selectedThread = displayThreads.find((t) => t.id === selectedThreadId) ?? (threadFromProfile?.id === selectedThreadId ? threadFromProfile : null);
-  const otherParticipant = selectedThread?.otherParticipant;
+  const otherParticipant = getOtherParticipantFromThread(selectedThread, currentUser?.id);
 
   if (!currentUser) {
     return (
@@ -75,7 +75,7 @@ function MessagesPage() {
     if (threadFromProfile) {
       const threadsToRender = displayThreads;
       const selThread = selectedThread ?? threadFromProfile;
-      const other = selThread?.otherParticipant;
+      const other = getOtherParticipantFromThread(selThread, currentUser?.id);
       const effectiveSelectedId = selectedThreadId ?? threadFromProfile.id;
       return (
         <div className="flex h-full w-full flex-grow xl:border-x border-twitterBorder overflow-hidden flex-col md:flex-row">

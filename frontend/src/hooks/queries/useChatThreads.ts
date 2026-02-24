@@ -18,6 +18,32 @@ export type ChatThread = {
   otherParticipant: ChatContact | null;
 };
 
+/** Порівняння id (щоб однаково працювало з UUID/string/number з API). */
+export function sameContactId(
+  a: string | number | undefined,
+  b: string | number | undefined
+): boolean {
+  if (a == null || b == null) return false;
+  return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+}
+
+/**
+ * Повертає того, з ким переписується залогінений юзер — ніколи не поточного юзера.
+ * Використовуй для списку чатів і для заголовку обраного чату (аватар + нік співрозмовника).
+ */
+export function getOtherParticipantFromThread(
+  thread: ChatThread | null | undefined,
+  currentUserId: string | number | undefined
+): ChatContact | null {
+  if (!thread) return null;
+  const notMe = (c: ChatContact) => !sameContactId(c.id, currentUserId);
+  const candidates: ChatContact[] = [
+    thread.otherParticipant,
+    ...(thread.participants ?? []),
+  ].filter((c): c is ChatContact => c != null);
+  return candidates.find(notMe) ?? null;
+}
+
 /** Нормалізує контакт з API (camelCase або snake_case) і гарантує відображуване ім'я та аватар. */
 function normalizeContact(raw: Record<string, unknown> | null | undefined): ChatContact | null {
   if (!raw || typeof raw !== "object") return null;

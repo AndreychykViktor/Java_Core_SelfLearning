@@ -1,6 +1,9 @@
 import ProfilePic from "../user/ProfilePic.tsx";
 import { useUser } from "../../hooks/queries/useUser.tsx";
-import type { ChatThread, ChatContact } from "../../hooks/queries/useChatThreads.ts";
+import {
+  type ChatThread,
+  getOtherParticipantFromThread,
+} from "../../hooks/queries/useChatThreads.ts";
 
 type ChatThreadRowProps = {
   thread: ChatThread;
@@ -9,28 +12,11 @@ type ChatThreadRowProps = {
   onSelect: () => void;
 };
 
-/** Нормалізоване порівняння id (UUID може приходити як string з різним форматом). */
-function sameId(a: string | number | undefined, b: string | number | undefined): boolean {
-  if (a == null || b == null) return false;
-  return String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
-}
-
-/** У треді повертає того, з ким переписується залогінений юзер — ніколи не повертає поточного юзера. */
-function getOtherParticipant(thread: ChatThread, currentUserId: string | number | undefined): ChatContact | null {
-  const notMe = (c: ChatContact) => !sameId(c.id, currentUserId);
-  const candidates: ChatContact[] = [
-    thread.otherParticipant,
-    ...(thread.participants ?? []),
-  ].filter((c): c is ChatContact => c != null);
-  const other = candidates.find(notMe) ?? null;
-  return other;
-}
-
 /**
- * Рядок у списку чатів: фотка і нік того, з ким переписується залогінений юзер.
+ * Рядок у списку чатів: аватарка та нікнейм того юзера, з яким залогінений переписується.
  */
 export default function ChatThreadRow({ thread, currentUserId, isSelected, onSelect }: ChatThreadRowProps) {
-  const o = getOtherParticipant(thread, currentUserId);
+  const o = getOtherParticipantFromThread(thread, currentUserId);
   const { data: profile } = useUser(o?.id);
 
   const displayName =
