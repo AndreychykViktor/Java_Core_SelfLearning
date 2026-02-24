@@ -12,10 +12,15 @@ import java.util.UUID;
 
 public interface ChatThreadRepository extends JpaRepository<ChatThread, UUID> {
 
+    /** Завантажує треди з повним списком учасників (обидва), щоб otherParticipant не був null. */
     @Query("""
-        SELECT DISTINCT t FROM ChatThread t 
-        JOIN FETCH t.participants p 
-        WHERE p = :user
+        SELECT DISTINCT t FROM ChatThread t
+        JOIN FETCH t.participants
+        WHERE t IN (
+            SELECT t2 FROM ChatThread t2
+            JOIN t2.participants p
+            WHERE p = :user
+        )
         """)
     List<ChatThread> findAllByParticipant(@Param("user") User user);
 
