@@ -1,11 +1,10 @@
 package com.example.step_project_beck_spring.controller;
 
 import com.example.step_project_beck_spring.dto.UserSummaryDto;
-import com.example.step_project_beck_spring.entities.User;
+import com.example.step_project_beck_spring.service.CurrentUserService;
 import com.example.step_project_beck_spring.service.FollowService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,47 +15,35 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class FollowController {
     private final FollowService followService;
+    private final CurrentUserService currentUserService;
 
-    //Підписатися на користувача.
     @PostMapping("/{targetUserId}")
-    public ResponseEntity<Void> follow(@PathVariable UUID targetUserId,
-                                       Authentication authentication) {
-        User currentUser = (User) authentication.getPrincipal();
-        followService.follow(currentUser.getId(), targetUserId);
+    public ResponseEntity<Void> follow(@PathVariable UUID targetUserId) {
+        followService.follow(currentUserService.getCurrentUserId(), targetUserId);
         return ResponseEntity.ok().build();
     }
 
-    //Відписатися від користувача.
     @DeleteMapping("/{targetUserId}")
-    public ResponseEntity<Void> unfollow(@PathVariable UUID targetUserId,
-                                         Authentication authentication) {
-        User currentUser = (User) authentication.getPrincipal();
-        followService.unfollow(currentUser.getId(), targetUserId);
+    public ResponseEntity<Void> unfollow(@PathVariable UUID targetUserId) {
+        followService.unfollow(currentUserService.getCurrentUserId(), targetUserId);
         return ResponseEntity.noContent().build();
     }
 
-    //Перевірка, чи поточний користувач підписаний на targetUserId.
-     // Для кнопки Follow / Unfollow на фронті.
     @GetMapping("/status/{targetUserId}")
-    public ResponseEntity<Boolean> isFollowing(@PathVariable UUID targetUserId,
-                                               Authentication authentication) {
-        User currentUser = (User) authentication.getPrincipal();
-        boolean following = followService.isFollowing(currentUser.getId(), targetUserId);
+    public ResponseEntity<Boolean> isFollowing(@PathVariable UUID targetUserId) {
+        boolean following = followService.isFollowing(currentUserService.getCurrentUserId(), targetUserId);
         return ResponseEntity.ok(following);
     }
-    //Список користувачів, на яких підписаний поточний користувач (following).
+
     @GetMapping("/me/following")
-    public ResponseEntity<List<UserSummaryDto>> getMyFollowing(Authentication authentication) {
-        User currentUser = (User) authentication.getPrincipal();
-        List<UserSummaryDto> result = followService.getFollowing(currentUser.getId());
+    public ResponseEntity<List<UserSummaryDto>> getMyFollowing() {
+        List<UserSummaryDto> result = followService.getFollowing(currentUserService.getCurrentUserId());
         return ResponseEntity.ok(result);
     }
 
-    //Список користувачів, які підписані на поточного користувача (followers).
     @GetMapping("/me/followers")
-    public ResponseEntity<List<UserSummaryDto>> getMyFollowers(Authentication authentication) {
-        User currentUser = (User) authentication.getPrincipal();
-        List<UserSummaryDto> result = followService.getFollowers(currentUser.getId());
+    public ResponseEntity<List<UserSummaryDto>> getMyFollowers() {
+        List<UserSummaryDto> result = followService.getFollowers(currentUserService.getCurrentUserId());
         return ResponseEntity.ok(result);
     }
 

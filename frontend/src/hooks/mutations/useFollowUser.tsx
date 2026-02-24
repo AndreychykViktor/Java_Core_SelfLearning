@@ -13,25 +13,15 @@ export const useFollowUser = (
 
   return useMutation({
     mutationFn: async ({ currentlyFollowing }: FollowParams): Promise<User> => {
-      if (followerId == null || followedId == null)
-        throw new Error("Missing user IDs");
-
-      const endpoint = currentlyFollowing ? "unfollow" : "follow";
-
+      if (followedId == null) throw new Error("Missing user ID");
       const token = localStorage.getItem("jwt");
-
-      const res = await fetch(`${API_URL}/api/follows/${endpoint}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({ followedId }),
+      const url = `${API_URL}/api/follow/${followedId}`;
+      const res = await fetch(url, {
+        method: currentlyFollowing ? "DELETE" : "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
-
       if (!res.ok) throw new Error("Follow toggle failed");
-
-      return await res.json();
+      return {} as User;
     },
 
     onMutate: async ({ currentlyFollowing }) => {

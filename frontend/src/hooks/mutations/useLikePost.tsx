@@ -11,20 +11,17 @@ export const useLikePost = (
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async ({ isLiked }: { isLiked: boolean }) => {
-      const url = isLiked ? "/api/likes/delete" : "/api/likes/create";
-
+    mutationFn: async () => {
+      if (currentUserId == null) throw new Error("Not authenticated");
       const token = localStorage.getItem("jwt");
-
-      const res = await fetch(`${API_URL}${url}`, {
+      const res = await fetch(`${API_URL}/api/likes/${postId}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-        body: JSON.stringify({ likedPostId: postId }),
+        body: JSON.stringify({ userId: currentUserId }),
       });
-
       if (!res.ok) throw new Error("Like toggle failed");
       return await res.json();
     },

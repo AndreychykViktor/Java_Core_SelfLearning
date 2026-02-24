@@ -6,6 +6,7 @@ import Feed from "../../feed/Feed.tsx";
 import { HeaderContentContext } from "../../../context/HeaderContentProvider.tsx";
 import { useUser } from "../../../hooks/queries/useUser.tsx";
 import { useInfiniteFeed } from "../../../hooks/queries/useInfiniteFeed.tsx";
+import { useCurrentUser } from "../../../hooks/auth/useCurrentUser.tsx";
 import type { FeedType } from "../../../types/FeedType.ts";
 import Tweet from "../../tweet/Tweet.tsx";
 
@@ -15,14 +16,16 @@ function ProfilePage() {
 
   const { ID } = useParams();
   const pageUserId = ID ?? "";
-
+  const { data: currentUser } = useCurrentUser();
   const { setHeaderContent } = useContext(HeaderContentContext);
 
   const { data: pageUser } = useUser(pageUserId);
   const profileUserId = pageUser?.id ?? (pageUserId?.toString().trim() ? pageUserId : undefined);
+  const isOwnProfile = currentUser != null && profileUserId != null && String(currentUser.id) === String(profileUserId);
+  const feedUserId = isOwnProfile ? profileUserId : "00000000-0000-0000-0000-000000000000";
 
   const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading } =
-    useInfiniteFeed(activeTab, profileUserId);
+    useInfiniteFeed(activeTab, feedUserId);
 
   const postIds = useMemo(() => {
     const seen = new Set<string>();

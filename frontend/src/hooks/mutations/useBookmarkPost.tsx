@@ -12,25 +12,14 @@ export const useBookmarkPost = (
 
   return useMutation({
     mutationFn: async ({ isBookmarked }: { isBookmarked: boolean }) => {
-      const url = isBookmarked
-        ? "/api/bookmarks/delete"
-        : "/api/bookmarks/create";
-
       const token = localStorage.getItem("jwt");
-
-      const res = await fetch(`${API_URL}${url}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          bookmarkedPost: postId,
-        }),
+      const url = `${API_URL}/api/posts/${postId}/save`;
+      const res = await fetch(url, {
+        method: isBookmarked ? "DELETE" : "POST",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
-
       if (!res.ok) throw new Error("Bookmark request failed");
-      return await res.json();
+      return undefined;
     },
 
     onMutate: async ({ isBookmarked }) => {
