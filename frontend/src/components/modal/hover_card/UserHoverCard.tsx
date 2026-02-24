@@ -40,7 +40,7 @@ export function UserHoverCard({ userId }: Props) {
               <p onClick={() => setModalType("createAccount")}>Edit Profile</p>
             ) : (
               <FollowButton pageUser={tooltipUser}>
-                {tooltipUser?.followers.includes(currentUser?.id ?? -1) ? (
+                {(tooltipUser?.followers ?? []).includes(currentUser?.id ?? -1) ? (
                   <p>Unfollow</p>
                 ) : (
                   <p>Follow</p>

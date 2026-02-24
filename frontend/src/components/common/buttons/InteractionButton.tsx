@@ -27,10 +27,10 @@ function InteractionButton({
     if (buttonColor == "notAColor") {
       return false;
     }
-    return numberList.includes(currentUser.id);
+    return (numberList ?? []).includes(currentUser.id);
   }, [currentUser, numberList]);
 
-  const count = numberList.length;
+  const count = (numberList ?? []).length;
 
   const handleMutation = (e: MouseEvent<HTMLDivElement>) => {
     e.stopPropagation();

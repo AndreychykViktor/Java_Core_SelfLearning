@@ -36,7 +36,7 @@ function Tweet({
 
   const { data: repostUser } = useUser(repostUserId ?? -1);
 
-  const retweeted = repostUser && repostUser?.retweets.includes(postId as unknown as number);
+  const retweeted = repostUser && (repostUser?.retweets ?? []).includes(postId as unknown as number);
 
   const isMainPost = postType == "MainPost";
   const isReplyFeedPost = postType == "ReplyFeedPost";

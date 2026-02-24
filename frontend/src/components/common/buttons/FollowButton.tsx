@@ -18,7 +18,7 @@ function FollowButton({ pageUser, children, closeModal }: FollowButtonProps) {
   const { setModalType } = useModal();
 
   const isFollowing =
-    pageUser?.followers.includes(currentUser?.id ?? -1) ?? false;
+    (pageUser?.followers ?? []).includes(currentUser?.id ?? -1) ?? false;
   const canFollow = !!currentUser;
 
   const followMutation = useFollowUser(currentUser?.id, pageUser?.id, {
@@ -27,27 +27,29 @@ function FollowButton({ pageUser, children, closeModal }: FollowButtonProps) {
       const viewedId = pageUser?.id;
       if (!followerId || !viewedId) return;
 
-      const isNowFollowing = updatedFollowed.followers.includes(followerId);
+      const isNowFollowing = (updatedFollowed.followers ?? []).includes(followerId);
 
       queryClient.setQueryData<User>(["currentUser"], (prev) => {
         if (!prev) return prev;
-        const already = prev.following.includes(viewedId);
+        const followingList = prev.following ?? [];
+        const already = followingList.includes(viewedId);
         const following = isNowFollowing
           ? already
-            ? prev.following
-            : [...prev.following, viewedId]
-          : prev.following.filter((id) => id !== viewedId);
+            ? followingList
+            : [...followingList, viewedId]
+          : followingList.filter((id) => id !== viewedId);
         return { ...prev, following };
       });
 
       queryClient.setQueryData<User>(["user", followerId], (prev) => {
         if (!prev) return prev;
-        const already = prev.following.includes(viewedId);
+        const followingList = prev.following ?? [];
+        const already = followingList.includes(viewedId);
         const following = isNowFollowing
           ? already
-            ? prev.following
-            : [...prev.following, viewedId]
-          : prev.following.filter((id) => id !== viewedId);
+            ? followingList
+            : [...followingList, viewedId]
+          : followingList.filter((id) => id !== viewedId);
         return { ...prev, following };
       });
 

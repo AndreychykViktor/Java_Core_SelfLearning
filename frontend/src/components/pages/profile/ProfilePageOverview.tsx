@@ -45,7 +45,7 @@ function ProfilePageOverview({ pageUser }: ProfilePageOverviewProps) {
                 </p>
               ) : (
                 <FollowButton pageUser={pageUser}>
-                  {pageUser?.followers.includes(currentUser?.id ?? -1) ? (
+                  {(pageUser?.followers ?? []).includes(currentUser?.id ?? -1) ? (
                     <p>Unfollow</p>
                   ) : (
                     <p>Follow</p>

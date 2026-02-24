@@ -40,9 +40,10 @@ export const useFollowUser = (
       const previous = queryClient.getQueryData<User>(["user", followedId]);
       if (!previous) return { previous: null };
 
+      const prevFollowers = previous.followers ?? [];
       const newFollowers = currentlyFollowing
-        ? previous.followers.filter((id) => id !== followerId)
-        : [...previous.followers, followerId!];
+        ? prevFollowers.filter((id) => id !== followerId)
+        : [...prevFollowers, followerId!];
 
       const optimisticFollowed: User = {
         ...previous,

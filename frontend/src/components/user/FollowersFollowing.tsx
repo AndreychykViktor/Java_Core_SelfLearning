@@ -10,7 +10,7 @@ function FollowersFollowing({ pageUser }: FollowersFollowingProps) {
       <div className="flex text-twitterTextAlt">
         <p>
           <span className="font-bold text-twitterText">
-            {pageUser.followers.length}
+            {(pageUser.followers ?? []).length}
           </span>{" "}
           Followers
         </p>
@@ -18,7 +18,7 @@ function FollowersFollowing({ pageUser }: FollowersFollowingProps) {
       <div className="flex text-twitterTextAlt">
         <p>
           <span className="font-bold text-twitterText">
-            {pageUser.following.length}
+            {(pageUser.following ?? []).length}
           </span>{" "}
           Following
         </p>
