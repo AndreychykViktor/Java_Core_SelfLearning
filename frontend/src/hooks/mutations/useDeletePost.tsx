@@ -13,19 +13,14 @@ export const useDeletePost = (
   return useMutation({
     mutationFn: async (postId: number | string): Promise<number | string> => {
       const token = localStorage.getItem("jwt");
-      console.log("Deleting post");
-      const res = await fetch(`${API_URL}/api/posts/delete`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify(postId),
+      const res = await fetch(`${API_URL}/api/posts/${postId}`, {
+        method: "DELETE",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
 
       if (!res.ok) {
         const errorMessage = await res.text();
-        throw new Error(errorMessage);
+        throw new Error(errorMessage || "Не вдалося видалити пост");
       }
 
       return postId;
@@ -33,6 +28,7 @@ export const useDeletePost = (
 
     onSuccess: (deletedPostId) => {
       queryClient.invalidateQueries({ queryKey: ["currentUser"] });
+      queryClient.invalidateQueries({ queryKey: ["feed"], refetchType: "active" });
 
       const isReply = !!parentId;
 
